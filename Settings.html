@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Settings - Inventory Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">📦 Inventory</div>
+    <a href="Dashboard.html" class="nav-button">🏠 Home</a>
+    <a href="Materials.html" class="nav-button">📦 Materials</a>
+    <a href="ShippedMaterials.html" class="nav-button">🚚 Shipped Materials</a>
+    <a href="Site.html" class="nav-button">🏗️ Site</a>
+    <a href="Employee.html" class="nav-button">👥 Employee</a>
+    <a href="Settings.html" class="nav-button active">⚙️ Settings</a>
+  </div>
+
+  <div class="main-content">
+    <div class="top-header">
+      <h1>SYSTEM SETTINGS</h1>
+    </div>
+
+    <div class="settings-container">
+      <!-- Categories Section -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <h2>📋 Material Categories</h2>
+          <button class="add-item-btn" onclick="openAddCategoryModal()">➕ Add Category</button>
+        </div>
+        <div class="settings-list" id="categoriesList">
+          <!-- Categories will be rendered here -->
+        </div>
+      </div>
+
+      <!-- Locations Section -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <h2>📍 Storage Locations</h2>
+          <button class="add-item-btn" onclick="openAddLocationModal()">➕ Add Location</button>
+        </div>
+        <div class="settings-list" id="locationsList">
+          <!-- Locations will be rendered here -->
+        </div>
+      </div>
+
+      <!-- Destinations Section -->
+      <div class="settings-card">
+        <div class="settings-card-header">
+          <h2>🚚 Ship Destinations</h2>
+          <button class="add-item-btn" onclick="openAddDestinationModal()">➕ Add Destination</button>
+        </div>
+        <div class="settings-list" id="destinationsList">
+          <!-- Destinations will be rendered here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add/Edit Category Modal -->
+  <div class="modal" id="categoryModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 id="categoryModalTitle">Add Category</h2>
+        <button class="close-btn" onclick="closeCategoryModal()">×</button>
+      </div>
+      <form id="categoryForm">
+        <div class="form-group">
+          <label>Category Name *</label>
+          <input type="text" id="categoryName" required placeholder="Enter category name" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeCategoryModal()">Cancel</button>
+          <button type="submit" class="btn-submit">💾 Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Location Modal -->
+  <div class="modal" id="locationModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 id="locationModalTitle">Add Location</h2>
+        <button class="close-btn" onclick="closeLocationModal()">×</button>
+      </div>
+      <form id="locationForm">
+        <div class="form-group">
+          <label>Location Name *</label>
+          <input type="text" id="locationName" required placeholder="Enter location name" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeLocationModal()">Cancel</button>
+          <button type="submit" class="btn-submit">💾 Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Destination Modal -->
+  <div class="modal" id="destinationModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 id="destinationModalTitle">Add Destination</h2>
+        <button class="close-btn" onclick="closeDestinationModal()">×</button>
+      </div>
+      <form id="destinationForm">
+        <div class="form-group">
+          <label>Destination Name *</label>
+          <input type="text" id="destinationName" required placeholder="Enter destination name" />
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeDestinationModal()">Cancel</button>
+          <button type="submit" class="btn-submit">💾 Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" id="deleteModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>Confirm Delete</h2>
+        <button class="close-btn" onclick="closeDeleteModal()">×</button>
+      </div>
+      <div style="padding: 20px 0;">
+        <p style="font-size: 16px; color: #e2e8f0; margin-bottom: 10px;">Are you sure you want to delete this item?</p>
+        <p style="font-size: 14px; color: #94a3b8;" id="deleteItemInfo"></p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn-submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);" onclick="confirmDelete()">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CATEGORIES_KEY = 'categories_v1';
+    const LOCATIONS_KEY = 'locations_v1';
+    const DESTINATIONS_KEY = 'destinations_v1';
+
+    let categories = [];
+    let locations = [];
+    let destinations = [];
+    let editingCategory = null;
+    let editingLocation = null;
+    let editingDestination = null;
+    let deleteItem = null;
+    let deleteType = null;
+
+    // Default data
+    const defaultCategories = ['Innovative Materials', 'Consumable', 'Equipment', 'Raw Materials', 'Tools', 'Safety Equipment'];
+    const defaultLocations = ['Warehouse A', 'Warehouse B', 'Site 1', 'Site 2', 'Storage Room'];
+    const defaultDestinations = ['Site 1', 'Site 2', 'Site 3', 'Customer A', 'Customer B'];
+
+    // Load data
+    function loadData() {
+      const catRaw = localStorage.getItem(CATEGORIES_KEY);
+      categories = catRaw ? JSON.parse(catRaw) : [...defaultCategories];
+      
+      const locRaw = localStorage.getItem(LOCATIONS_KEY);
+      locations = locRaw ? JSON.parse(locRaw) : [...defaultLocations];
+      
+      const destRaw = localStorage.getItem(DESTINATIONS_KEY);
+      destinations = destRaw ? JSON.parse(destRaw) : [...defaultDestinations];
+
+      // Save defaults if first time
+      if (!catRaw) saveCategories();
+      if (!locRaw) saveLocations();
+      if (!destRaw) saveDestinations();
+    }
+
+    function saveCategories() {
+      localStorage.setItem(CATEGORIES_KEY, JSON.stringify(categories));
+    }
+
+    function saveLocations() {
+      localStorage.setItem(LOCATIONS_KEY, JSON.stringify(locations));
+    }
+
+    function saveDestinations() {
+      localStorage.setItem(DESTINATIONS_KEY, JSON.stringify(destinations));
+    }
+
+    function renderCategories() {
+      const list = document.getElementById('categoriesList');
+      list.innerHTML = '';
+      
+      if (categories.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #94a3b8; padding: 20px;">No categories found</p>';
+        return;
+      }
+
+      categories.forEach((cat, idx) => {
+        const item = document.createElement('div');
+        item.className = 'settings-item';
+        item.innerHTML = `
+          <span class="settings-item-name">${escapeHtml(cat)}</span>
+          <div class="settings-item-actions">
+            <button class="action-btn edit-btn" onclick="openEditCategoryModal(${idx})" title="Edit">✏️</button>
+            <button class="action-btn delete-btn" onclick="openDeleteModal('category', ${idx}, '${escapeHtml(cat)}')" title="Delete">🗑️</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderLocations() {
+      const list = document.getElementById('locationsList');
+      list.innerHTML = '';
+      
+      if (locations.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #94a3b8; padding: 20px;">No locations found</p>';
+        return;
+      }
+
+      locations.forEach((loc, idx) => {
+        const item = document.createElement('div');
+        item.className = 'settings-item';
+        item.innerHTML = `
+          <span class="settings-item-name">${escapeHtml(loc)}</span>
+          <div class="settings-item-actions">
+            <button class="action-btn edit-btn" onclick="openEditLocationModal(${idx})" title="Edit">✏️</button>
+            <button class="action-btn delete-btn" onclick="openDeleteModal('location', ${idx}, '${escapeHtml(loc)}')" title="Delete">🗑️</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    function renderDestinations() {
+      const list = document.getElementById('destinationsList');
+      list.innerHTML = '';
+      
+      if (destinations.length === 0) {
+        list.innerHTML = '<p style="text-align: center; color: #94a3b8; padding: 20px;">No destinations found</p>';
+        return;
+      }
+
+      destinations.forEach((dest, idx) => {
+        const item = document.createElement('div');
+        item.className = 'settings-item';
+        item.innerHTML = `
+          <span class="settings-item-name">${escapeHtml(dest)}</span>
+          <div class="settings-item-actions">
+            <button class="action-btn edit-btn" onclick="openEditDestinationModal(${idx})" title="Edit">✏️</button>
+            <button class="action-btn delete-btn" onclick="openDeleteModal('destination', ${idx}, '${escapeHtml(dest)}')" title="Delete">🗑️</button>
+          </div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    // Category modals
+    function openAddCategoryModal() {
+      editingCategory = null;
+      document.getElementById('categoryModalTitle').textContent = 'Add Category';
+      document.getElementById('categoryName').value = '';
+      document.getElementById('categoryModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditCategoryModal(idx) {
+      editingCategory = idx;
+      document.getElementById('categoryModalTitle').textContent = 'Edit Category';
+      document.getElementById('categoryName').value = categories[idx];
+      document.getElementById('categoryModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.remove('active');
+      document.getElementById('categoryForm').reset();
+      editingCategory = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    document.getElementById('categoryForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('categoryName').value.trim();
+      
+      if (!name) {
+        alert('Please enter a category name');
+        return;
+      }
+
+      if (editingCategory !== null) {
+        categories[editingCategory] = name;
+      } else {
+        if (categories.includes(name)) {
+          alert('Category already exists');
+          return;
+        }
+        categories.push(name);
+      }
+
+      saveCategories();
+      renderCategories();
+      closeCategoryModal();
+      alert('Category saved successfully!');
+    });
+
+    // Location modals
+    function openAddLocationModal() {
+      editingLocation = null;
+      document.getElementById('locationModalTitle').textContent = 'Add Location';
+      document.getElementById('locationName').value = '';
+      document.getElementById('locationModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditLocationModal(idx) {
+      editingLocation = idx;
+      document.getElementById('locationModalTitle').textContent = 'Edit Location';
+      document.getElementById('locationName').value = locations[idx];
+      document.getElementById('locationModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeLocationModal() {
+      document.getElementById('locationModal').classList.remove('active');
+      document.getElementById('locationForm').reset();
+      editingLocation = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    document.getElementById('locationForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('locationName').value.trim();
+      
+      if (!name) {
+        alert('Please enter a location name');
+        return;
+      }
+
+      if (editingLocation !== null) {
+        locations[editingLocation] = name;
+      } else {
+        if (locations.includes(name)) {
+          alert('Location already exists');
+          return;
+        }
+        locations.push(name);
+      }
+
+      saveLocations();
+      renderLocations();
+      closeLocationModal();
+      alert('Location saved successfully!');
+    });
+
+    // Destination modals
+    function openAddDestinationModal() {
+      editingDestination = null;
+      document.getElementById('destinationModalTitle').textContent = 'Add Destination';
+      document.getElementById('destinationName').value = '';
+      document.getElementById('destinationModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditDestinationModal(idx) {
+      editingDestination = idx;
+      document.getElementById('destinationModalTitle').textContent = 'Edit Destination';
+      document.getElementById('destinationName').value = destinations[idx];
+      document.getElementById('destinationModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDestinationModal() {
+      document.getElementById('destinationModal').classList.remove('active');
+      document.getElementById('destinationForm').reset();
+      editingDestination = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    document.getElementById('destinationForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('destinationName').value.trim();
+      
+      if (!name) {
+        alert('Please enter a destination name');
+        return;
+      }
+
+      if (editingDestination !== null) {
+        destinations[editingDestination] = name;
+      } else {
+        if (destinations.includes(name)) {
+          alert('Destination already exists');
+          return;
+        }
+        destinations.push(name);
+      }
+
+      saveDestinations();
+      renderDestinations();
+      closeDestinationModal();
+      alert('Destination saved successfully!');
+    });
+
+    // Delete modal
+    function openDeleteModal(type, idx, name) {
+      deleteType = type;
+      deleteItem = idx;
+      document.getElementById('deleteItemInfo').textContent = `${type.charAt(0).toUpperCase() + type.slice(1)}: ${name}`;
+      document.getElementById('deleteModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('active');
+      deleteType = null;
+      deleteItem = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    function confirmDelete() {
+      if (deleteItem === null || !deleteType) return;
+
+      if (deleteType === 'category') {
+        categories.splice(deleteItem, 1);
+        saveCategories();
+        renderCategories();
+      } else if (deleteType === 'location') {
+        locations.splice(deleteItem, 1);
+        saveLocations();
+        renderLocations();
+      } else if (deleteType === 'destination') {
+        destinations.splice(deleteItem, 1);
+        saveDestinations();
+        renderDestinations();
+      }
+
+      closeDeleteModal();
+      alert('Item deleted successfully!');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    // Close modals on outside click
+    window.onclick = function(event) {
+      const catModal = document.getElementById('categoryModal');
+      const locModal = document.getElementById('locationModal');
+      const destModal = document.getElementById('destinationModal');
+      const delModal = document.getElementById('deleteModal');
+      
+      if (event.target === catModal) closeCategoryModal();
+      if (event.target === locModal) closeLocationModal();
+      if (event.target === destModal) closeDestinationModal();
+      if (event.target === delModal) closeDeleteModal();
+    };
+
+    // Navigation
+    document.querySelectorAll('.nav-button').forEach(b => {
+      b.addEventListener('click', function() {
+        document.querySelectorAll('.nav-button').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Init
+    loadData();
+    renderCategories();
+    renderLocations();
+    renderDestinations();
+  </script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Materials Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="logo">📦 Inventory</div>
+        <a href="Dashboard.html" class="nav-button active">🏠 Home</a>
+        <a href="Materials.html" class="nav-button">📦 Materials</a>
+        <a href="ShippedMaterials.html" class="nav-button">🚚 Shipped Materials</a>
+        <a href="Site.html" class="nav-button">🏗️ Site</a>
+        <a href="Employee.html" class="nav-button">👥 Employee</a>
+        <a href="Settings.html" class="nav-button">⚙️ Settings</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header">
+            <h1>Materials Dashboard</h1>
+            <p>Overview of your inventory management system</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">📦</div>
+                <div class="stat-info">
+                    <h3>Total Materials</h3>
+                    <p class="number" id="totalMaterials">0</p>
+                    <span class="stat-label">Items in inventory</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);">🚚</div>
+                <div class="stat-info">
+                    <h3>Shipped Materials</h3>
+                    <p class="number" id="totalShipped">0</p>
+                    <span class="stat-label">Items shipped</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);">⚠️</div>
+                <div class="stat-info">
+                    <h3>Low Stock</h3>
+                    <p class="number" id="lowStock">0</p>
+                    <span class="stat-label">Items need restock</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);">📊</div>
+                <div class="stat-info">
+                    <h3>Categories</h3>
+                    <p class="number" id="totalCategories">0</p>
+                    <span class="stat-label">Product categories</span>
+                </div>
+            </div>
+
+            <!-- NEW: Employees and Sites -->
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">👥</div>
+                <div class="stat-info">
+                    <h3>Total Employees</h3>
+                    <p class="number" id="totalEmployees">0</p>
+                    <span class="stat-label">Active employees</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);">🏗️</div>
+                <div class="stat-info">
+                    <h3>Total Sites</h3>
+                    <p class="number" id="totalSites">0</p>
+                    <span class="stat-label">Unique project sites</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);">✅</div>
+                <div class="stat-info">
+                    <h3>Active Sites</h3>
+                    <p class="number" id="sitesActive">0</p>
+                    <span class="stat-label">Status: Active</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);">🚧</div>
+                <div class="stat-info">
+                    <h3>In Progress</h3>
+                    <p class="number" id="sitesProgress">0</p>
+                    <span class="stat-label">Status: In Progress</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);">🏁</div>
+                <div class="stat-info">
+                    <h3>Completed</h3>
+                    <p class="number" id="sitesCompleted">0</p>
+                    <span class="stat-label">Status: Completed</span>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);">⏸️</div>
+                <div class="stat-info">
+                    <h3>On Hold</h3>
+                    <p class="number" id="sitesOnHold">0</p>
+                    <span class="stat-label">Status: On Hold</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h2>📦 Recent Materials</h2>
+                    <a href="Materials.html" class="view-all-btn">View All →</a>
+                </div>
+                <div class="table-container">
+                    <table id="recentMaterialsTable">
+                        <thead>
+                            <tr>
+                                <th>Item ID</th>
+                                <th>Item Name</th>
+                                <th>Quantity</th>
+                                <th>Category</th>
+                                <th>Location</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">No materials found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h2>🚚 Recent Shipments</h2>
+                    <a href="ShippedMaterials.html" class="view-all-btn">View All →</a>
+                </div>
+                <div class="table-container">
+                    <table id="recentShipmentsTable">
+                        <thead>
+                            <tr>
+                                <th>Shipment ID</th>
+                                <th>Item Name</th>
+                                <th>Quantity</th>
+                                <th>Destination</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">No shipments found</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        function loadDashboardData() {
+            // Load materials data
+            const materialsData = localStorage.getItem('materialsData_v1');
+            const materials = materialsData ? JSON.parse(materialsData) : [];
+
+            // FIX: use the same shipped key everywhere ('shippedData_v1')
+            const shippedData = localStorage.getItem('shippedData_v1');
+            const shipped = shippedData ? JSON.parse(shippedData) : [];
+
+            // NEW: employees
+            const empData = localStorage.getItem('employeesData_v1');
+            const employees = empData ? JSON.parse(empData) : [];
+
+            // NEW: sites (group by siteName, take latest status per site)
+            const sitesRaw = localStorage.getItem('sitesData_v2');
+            const siteEntries = sitesRaw ? JSON.parse(sitesRaw) : [];
+            const grouped = {};
+            siteEntries.forEach(e => {
+                if (!grouped[e.siteName]) grouped[e.siteName] = [];
+                grouped[e.siteName].push(e);
+            });
+            const siteNames = Object.keys(grouped);
+            const statusCount = { 'Active': 0, 'In Progress': 0, 'Completed': 0, 'On Hold': 0 };
+
+            siteNames.forEach(name => {
+                const list = grouped[name];
+                // assume last entry is latest
+                const latest = list[list.length - 1];
+                if (statusCount[latest.status] != null) statusCount[latest.status]++;
+            });
+
+            // Update stats
+            document.getElementById('totalMaterials').textContent = materials.length;
+            document.getElementById('totalShipped').textContent = shipped.length;
+            document.getElementById('lowStock').textContent = materials.filter(m => m.quantity <= 5).length;
+
+            const categories = [...new Set(materials.map(m => m.category))];
+            document.getElementById('totalCategories').textContent = categories.length;
+
+            // NEW totals
+            document.getElementById('totalEmployees').textContent = employees.length;
+            document.getElementById('totalSites').textContent = siteNames.length;
+            document.getElementById('sitesActive').textContent = statusCount['Active'] || 0;
+            document.getElementById('sitesProgress').textContent = statusCount['In Progress'] || 0;
+            document.getElementById('sitesCompleted').textContent = statusCount['Completed'] || 0;
+            document.getElementById('sitesOnHold').textContent = statusCount['On Hold'] || 0;
+
+            // Display recent materials (last 5)
+            const recentMaterials = materials.slice(0, 5);
+            const materialsTableBody = document.querySelector('#recentMaterialsTable tbody');
+            materialsTableBody.innerHTML = '';
+
+            if (recentMaterials.length === 0) {
+                materialsTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">No materials found</td></tr>';
+            } else {
+                recentMaterials.forEach(item => {
+                    const row = document.createElement('tr');
+                    if (item.quantity <= 5) {
+                        row.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+                    }
+                    row.innerHTML = `
+                        <td>${item.id}</td>
+                        <td>${escapeHtml(item.name)}</td>
+                        <td style="${item.quantity <= 5 ? 'color: #ef4444; font-weight: bold;' : ''}">${item.quantity} ${item.unit}</td>
+                        <td><span class="status-badge ${getCategoryClass(item.category)}">${escapeHtml(item.category)}</span></td>
+                        <td>${escapeHtml(item.location)}</td>
+                    `;
+                    materialsTableBody.appendChild(row);
+                });
+            }
+
+            // Display recent shipments (last 5)
+            const recentShipments = shipped.slice(0, 5);
+            const shipmentsTableBody = document.querySelector('#recentShipmentsTable tbody');
+            shipmentsTableBody.innerHTML = '';
+
+            if (recentShipments.length === 0) {
+                shipmentsTableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 40px; color: #94a3b8;">No shipments found</td></tr>';
+            } else {
+                recentShipments.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${item.shipmentId}</td>
+                        <td>${escapeHtml(item.itemName)}</td>
+                        <td>${item.quantity} ${item.unit}</td>
+                        <td>${escapeHtml(item.destination)}</td>
+                        <td>${item.shipDate}</td>
+                    `;
+                    shipmentsTableBody.appendChild(row);
+                });
+            }
+        }
+
+        function getCategoryClass(cat) {
+            return cat === 'Innovative Materials' ? 'status-innovative' :
+                   cat === 'Consumable' ? 'status-consumable' :
+                   cat === 'Raw Materials' ? 'status-in-stock' : 'status-low';
+        }
+        function escapeHtml(s) { return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+        // Navigation
+        const navButtons = document.querySelectorAll('.nav-button');
+        navButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                navButtons.forEach(btn => btn.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // Load data on page load
+        window.addEventListener('load', loadDashboardData);
+    </script>
+</body>
+</html>

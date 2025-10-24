@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Shipped Materials - Inventory Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">📦 Inventory</div>
+    <a href="Dashboard.html" class="nav-button">🏠 Home</a>
+    <a href="Materials.html" class="nav-button">📦 Materials</a>
+    <a href="ShippedMaterials.html" class="nav-button active">🚚 Shipped Materials</a>
+    <a href="Site.html" class="nav-button">🏗️ Site</a>
+    <a href="Employee.html" class="nav-button">👥 Employee</a>
+    <a href="Settings.html" class="nav-button">⚙️ Settings</a>
+  </div>
+
+  <div class="main-content">
+    <div class="top-header">
+      <h1>INVENTORY MANAGEMENT SYSTEM - SHIPPED MATERIALS</h1>
+      <div class="header-actions">
+        <button class="export-btn" onclick="exportToCSV()">📊 Export CSV</button>
+        <button class="export-btn" onclick="exportToExcel()">📥 Export XLSX</button>
+        <button class="print-btn" onclick="printTable()">🖨️ Print</button>
+        <button class="add-item-btn" onclick="openShipModal()">🚚 Ship Material</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-group">
+        <label>Search Item:</label>
+        <input type="text" id="searchItem" placeholder="Enter item name or shipment ID..." />
+      </div>
+      <div class="filter-group">
+        <label>Destination:</label>
+        <select id="destinationFilter">
+          <option value="">All Destinations</option>
+          <option value="Site 1">Site 1</option>
+          <option value="Site 2">Site 2</option>
+          <option value="Site 3">Site 3</option>
+          <option value="Customer A">Customer A</option>
+          <option value="Customer B">Customer B</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Status:</label>
+        <select id="statusFilter">
+          <option value="">All Status</option>
+          <option value="In Transit">In Transit</option>
+          <option value="Delivered">Delivered</option>
+          <option value="Pending">Pending</option>
+        </select>
+      </div>
+      <button class="search-btn" onclick="filterTable()">🔍 Search</button>
+    </div>
+
+    <div class="table-container">
+      <table id="shippedTable">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Shipment ID</th>
+            <th>Item ID</th>
+            <th>Item Name</th>
+            <th>QTY Shipped</th>
+            <th>Unit</th>
+            <th>Ship Date</th>
+            <th>Destination</th>
+            <th>Receiver</th>
+            <th>Status</th>
+            <th>Remarks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- rows inserted dynamically -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Ship Material Modal -->
+  <div class="modal" id="shipModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Ship Material</h2>
+        <button class="close-btn" onclick="closeShipModal()">×</button>
+      </div>
+
+      <form id="shipForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Shipment ID</label>
+            <input type="text" id="shipmentId" readonly />
+          </div>
+          <div class="form-group">
+            <label>Select Material *</label>
+            <select id="materialSelect" required onchange="updateMaterialInfo()">
+              <option value="">Select material to ship</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Item ID</label>
+            <input type="text" id="itemId" readonly />
+          </div>
+          <div class="form-group">
+            <label>Item Name</label>
+            <input type="text" id="itemName" readonly />
+          </div>
+          <div class="form-group">
+            <label>Available Quantity</label>
+            <input type="text" id="availableQty" readonly />
+          </div>
+          <div class="form-group">
+            <label>Quantity to Ship *</label>
+            <input type="number" id="shipQuantity" required min="1" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <input type="text" id="unit" readonly />
+          </div>
+          <div class="form-group">
+            <label>Ship Date *</label>
+            <input type="date" id="shipDate" required />
+          </div>
+          <div class="form-group">
+            <label>Destination *</label>
+            <select id="destination" required>
+              <option value="">Select destination</option>
+              <option value="Site 1">Site 1</option>
+              <option value="Site 2">Site 2</option>
+              <option value="Site 3">Site 3</option>
+              <option value="Customer A">Customer A</option>
+              <option value="Customer B">Customer B</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Receiver Name *</label>
+            <input type="text" id="receiver" required placeholder="Enter receiver name" />
+          </div>
+          <div class="form-group">
+            <label>Status *</label>
+            <select id="status" required>
+              <option value="">Select status</option>
+              <option value="Pending">Pending</option>
+              <option value="In Transit">In Transit</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Remarks</label>
+            <input type="text" id="remarks" placeholder="Optional remarks" />
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeShipModal()">Cancel</button>
+          <button type="submit" class="btn-submit">🚚 Ship Material</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" id="deleteModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>Confirm Delete</h2>
+        <button class="close-btn" onclick="closeDeleteModal()">×</button>
+      </div>
+      <div style="padding: 20px 0;">
+        <p style="font-size: 16px; color: #e2e8f0; margin-bottom: 10px;">Are you sure you want to delete this shipment?</p>
+        <p style="font-size: 14px; color: #94a3b8;" id="deleteItemInfo"></p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn-submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);" onclick="confirmDelete()">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SheetJS for Excel import/export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    const SHIPPED_STORAGE_KEY = 'shippedData_v1';
+    const MATERIALS_STORAGE_KEY = 'materialsData_v1';
+    let shippedItems = [];
+    let materials = [];
+    let shipmentCounter = 1;
+    let deleteShipmentId = null;
+    let editingShipmentId = null; // NEW: track editing mode
+
+    // Load data
+    function loadData() {
+      const shippedRaw = localStorage.getItem(SHIPPED_STORAGE_KEY);
+      shippedItems = shippedRaw ? JSON.parse(shippedRaw) : [];
+
+      const materialsRaw = localStorage.getItem(MATERIALS_STORAGE_KEY);
+      materials = materialsRaw ? JSON.parse(materialsRaw) : [];
+
+      const nums = shippedItems.map(i => {
+        const m = i.shipmentId && i.shipmentId.match(/SHP-(\d+)/);
+        return m ? parseInt(m[1], 10) : 0;
+      });
+      shipmentCounter = nums.length > 0 ? Math.max(...nums) + 1 : 1;
+
+      console.log('Loaded shipped items:', shippedItems.length);
+      console.log('Loaded materials:', materials.length);
+    }
+
+    function saveShipped() {
+      localStorage.setItem(SHIPPED_STORAGE_KEY, JSON.stringify(shippedItems));
+    }
+
+    function saveMaterials() {
+      localStorage.setItem(MATERIALS_STORAGE_KEY, JSON.stringify(materials));
+    }
+
+    function padShipmentId(n) {
+      return 'SHP-' + String(n).padStart(4, '0');
+    }
+
+    function generateShipmentId() {
+      const newId = padShipmentId(shipmentCounter);
+      shipmentCounter++;
+      return newId;
+    }
+
+    // Add this function before renderTable()
+
+    function loadDynamicOptions() {
+      const DESTINATIONS_KEY = 'destinations_v1';
+      
+      const destRaw = localStorage.getItem(DESTINATIONS_KEY);
+      const destinations = destRaw ? JSON.parse(destRaw) : ['Site 1', 'Site 2', 'Site 3', 'Customer A', 'Customer B'];
+      
+      // Update destination selects
+      const destinationSelects = ['destination', 'destinationFilter'];
+      destinationSelects.forEach(id => {
+        const select = document.getElementById(id);
+        if (select) {
+          const currentValue = select.value;
+          const firstOption = select.querySelector('option:first-child').outerHTML;
+          select.innerHTML = firstOption;
+          destinations.forEach(dest => {
+            select.innerHTML += `<option value="${dest}">${dest}</option>`;
+          });
+          select.value = currentValue;
+        }
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector('#shippedTable tbody');
+      tbody.innerHTML = '';
+
+      if (shippedItems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; padding: 40px; color: #94a3b8;">No shipments found. Click "Ship Material" to get started.</td></tr>';
+        return;
+      }
+
+      shippedItems.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        // NEW: Use Item ID if Shipment ID is missing
+        const displayId = item.shipmentId || item.itemId || 'N/A';
+        tr.dataset.id = displayId;
+        tr.style.cursor = 'pointer';
+
+        tr.innerHTML = `
+          <td>${idx + 1}</td>
+          <td>${displayId}</td>
+          <td>${item.itemId}</td>
+          <td>${escapeHtml(item.itemName)}</td>
+          <td>${item.quantity}</td>
+          <td>${item.unit}</td>
+          <td>${item.shipDate}</td>
+          <td>${escapeHtml(item.destination)}</td>
+          <td>${escapeHtml(item.receiver)}</td>
+          <td><span class="status-badge ${getStatusClass(item.status)}">${item.status}</span></td>
+          <td>${escapeHtml(item.remarks || '-')}</td>
+          <td>
+            <button class="action-btn edit-btn" onclick="event.stopPropagation(); editShipment('${displayId}')" title="Edit">✏️</button>
+            <button class="action-btn delete-btn" onclick="event.stopPropagation(); openDeleteModal('${displayId}')" title="Delete">🗑️</button>
+          </td>
+        `;
+        
+        tr.addEventListener('click', function(e) {
+          if (!e.target.closest('button')) {
+            editShipment(displayId);
+          }
+        });
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getStatusClass(status) {
+      return status === 'Delivered' ? 'status-in-stock' :
+             status === 'In Transit' ? 'status-innovative' :
+             'status-consumable';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function openShipModal() {
+      editingShipmentId = null; // NEW: clear edit mode
+      document.getElementById('modalTitle').textContent = 'Ship Material';
+      document.getElementById('shipmentId').value = generateShipmentId();
+      document.getElementById('shipForm').reset();
+      document.getElementById('shipmentId').value = generateShipmentId();
+      
+      // Populate material select
+      const select = document.getElementById('materialSelect');
+      select.innerHTML = '<option value="">Select material to ship</option>';
+      materials.forEach(mat => {
+        if (mat.quantity > 0) {
+          select.innerHTML += `<option value="${mat.id}">${mat.name} (${mat.id}) - Available: ${mat.quantity} ${mat.unit}</option>`;
+        }
+      });
+
+      // NEW: enable material selection for new shipment
+      document.getElementById('materialSelect').disabled = false;
+
+      setCurrentDate();
+      document.getElementById('shipModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // NEW: Edit shipment function
+    function editShipment(id) {
+      const shipment = shippedItems.find(s => 
+        s.shipmentId === id || (s.itemId === id && !s.shipmentId)
+      );
+      if (!shipment) return;
+
+      editingShipmentId = shipment.shipmentId || shipment.itemId;
+      document.getElementById('modalTitle').textContent = 'Edit Shipment';
+      
+      const select = document.getElementById('materialSelect');
+      select.innerHTML = '<option value="">Select material</option>';
+      materials.forEach(mat => {
+        const available = mat.id === shipment.itemId ? mat.quantity + shipment.quantity : mat.quantity;
+        if (available > 0 || mat.id === shipment.itemId) {
+          const isSelected = mat.id === shipment.itemId ? 'selected' : '';
+          select.innerHTML += `<option value="${mat.id}" ${isSelected}>${mat.name} (${mat.id}) - Available: ${available} ${mat.unit}</option>`;
+        }
+      });
+
+      document.getElementById('materialSelect').disabled = true;
+      // NEW: Display proper ID or generate if missing
+      document.getElementById('shipmentId').value = shipment.shipmentId || generateShipmentId();
+      document.getElementById('itemId').value = shipment.itemId;
+      document.getElementById('itemName').value = shipment.itemName;
+      document.getElementById('unit').value = shipment.unit;
+      
+      const material = materials.find(m => m.id === shipment.itemId);
+      const availableQty = material ? material.quantity + shipment.quantity : shipment.quantity;
+      document.getElementById('availableQty').value = `${availableQty} ${shipment.unit}`;
+      document.getElementById('shipQuantity').value = shipment.quantity;
+      document.getElementById('shipQuantity').max = availableQty;
+
+      const dateParts = shipment.shipDate.split('/');
+      if (dateParts.length === 3) {
+        const isoDate = `${dateParts[2]}-${dateParts[1]}-${dateParts[0]}`;
+        document.getElementById('shipDate').value = isoDate;
+      }
+
+      document.getElementById('destination').value = shipment.destination;
+      document.getElementById('receiver').value = shipment.receiver;
+      document.getElementById('status').value = shipment.status;
+      document.getElementById('remarks').value = shipment.remarks || '';
+
+      document.getElementById('shipModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeShipModal() {
+      document.getElementById('shipModal').classList.remove('active');
+      document.getElementById('shipForm').reset();
+      editingShipmentId = null; // NEW: clear edit mode
+      document.getElementById('materialSelect').disabled = false; // NEW: re-enable
+      document.body.style.overflow = 'auto';
+    }
+
+    function updateMaterialInfo() {
+      const selectedId = document.getElementById('materialSelect').value;
+      if (!selectedId) {
+        document.getElementById('itemId').value = '';
+        document.getElementById('itemName').value = '';
+        document.getElementById('availableQty').value = '';
+        document.getElementById('unit').value = '';
+        document.getElementById('shipQuantity').value = '';
+        return;
+      }
+
+      const material = materials.find(m => m.id === selectedId);
+      if (material) {
+        document.getElementById('itemId').value = material.id;
+        document.getElementById('itemName').value = material.name;
+        
+        // NEW: if editing, add back the current shipment quantity to available
+        let availableQty = material.quantity;
+        if (editingShipmentId) {
+          const currentShipment = shippedItems.find(s => s.shipmentId === editingShipmentId);
+          if (currentShipment && currentShipment.itemId === selectedId) {
+            availableQty += currentShipment.quantity;
+          }
+        }
+        
+        document.getElementById('availableQty').value = `${availableQty} ${material.unit}`;
+        document.getElementById('unit').value = material.unit;
+        document.getElementById('shipQuantity').max = availableQty;
+      }
+    }
+
+    function setCurrentDate() {
+      const d = new Date().toISOString().split('T')[0];
+      document.getElementById('shipDate').value = d;
+    }
+
+    document.getElementById('shipForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectedMaterialId = document.getElementById('materialSelect').value;
+      const shipQty = Number(document.getElementById('shipQuantity').value);
+      
+      const material = materials.find(m => m.id === selectedMaterialId);
+      if (!material) {
+        alert('Please select a valid material');
+        return;
+      }
+
+      if (editingShipmentId) {
+        // NEW: Find by both shipmentId and itemId
+        const shipmentIdx = shippedItems.findIndex(s => 
+          s.shipmentId === editingShipmentId || (s.itemId === editingShipmentId && !s.shipmentId)
+        );
+        if (shipmentIdx < 0) {
+          alert('Shipment not found');
+          return;
+        }
+
+        const oldShipment = shippedItems[shipmentIdx];
+        const oldQty = oldShipment.quantity;
+
+        material.quantity += oldQty;
+
+        if (shipQty > material.quantity) {
+          alert(`Cannot ship ${shipQty} ${material.unit}. Only ${material.quantity} ${material.unit} available.`);
+          material.quantity -= oldQty;
+          return;
+        }
+
+        material.quantity -= shipQty;
+        saveMaterials();
+
+        const updatedShipment = {
+          // NEW: Generate shipmentId if it was missing before
+          shipmentId: oldShipment.shipmentId || document.getElementById('shipmentId').value,
+          itemId: material.id,
+          itemName: material.name,
+          quantity: shipQty,
+          unit: material.unit,
+          shipDate: new Date(document.getElementById('shipDate').value).toLocaleDateString('en-GB'),
+          destination: document.getElementById('destination').value,
+          receiver: document.getElementById('receiver').value.trim(),
+          status: document.getElementById('status').value,
+          remarks: document.getElementById('remarks').value.trim()
+        };
+
+        shippedItems[shipmentIdx] = updatedShipment;
+        saveShipped();
+        renderTable();
+        closeShipModal();
+        alert('Shipment updated successfully!');
+      } else {
+        if (shipQty > material.quantity) {
+          alert(`Cannot ship ${shipQty} ${material.unit}. Only ${material.quantity} ${material.unit} available.`);
+          return;
+        }
+
+        const shipment = {
+          shipmentId: document.getElementById('shipmentId').value,
+          itemId: material.id,
+          itemName: material.name,
+          quantity: shipQty,
+          unit: material.unit,
+          shipDate: new Date(document.getElementById('shipDate').value).toLocaleDateString('en-GB'),
+          destination: document.getElementById('destination').value,
+          receiver: document.getElementById('receiver').value.trim(),
+          status: document.getElementById('status').value,
+          remarks: document.getElementById('remarks').value.trim()
+        };
+
+        material.quantity -= shipQty;
+        saveMaterials();
+
+        shippedItems.unshift(shipment);
+        saveShipped();
+
+        renderTable();
+        closeShipModal();
+        alert('Material shipped successfully!');
+      }
+    });
+
+    function openDeleteModal(id) {
+      deleteShipmentId = id;
+      // NEW: Find by both shipmentId and itemId
+      const item = shippedItems.find(s => 
+        s.shipmentId === id || (s.itemId === id && !s.shipmentId)
+      );
+      if (!item) return;
+
+      // NEW: Display proper ID
+      const displayId = item.shipmentId || item.itemId;
+      document.getElementById('deleteItemInfo').textContent = `Shipment: ${item.itemName} (${displayId})`;
+      document.getElementById('deleteModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('active');
+      deleteShipmentId = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    function confirmDelete() {
+      if (!deleteShipmentId) return;
+
+      // NEW: Find by both shipmentId and itemId
+      const idx = shippedItems.findIndex(s => 
+        s.shipmentId === deleteShipmentId || (s.itemId === deleteShipmentId && !s.shipmentId)
+      );
+      if (idx >= 0) {
+        shippedItems.splice(idx, 1);
+        saveShipped();
+        renderTable();
+      }
+
+      closeDeleteModal();
+      alert('Shipment deleted successfully!');
+    }
+
+    function filterTable() {
+      const search = document.getElementById('searchItem').value.toLowerCase();
+      const dest = document.getElementById('destinationFilter').value.toLowerCase();
+      const status = document.getElementById('statusFilter').value.toLowerCase();
+      const rows = document.querySelectorAll('#shippedTable tbody tr');
+
+      rows.forEach(r => {
+        if (!r.cells[1]) return;
+        const shipmentId = r.cells[1].textContent.toLowerCase();
+        const itemId = r.cells[2].textContent.toLowerCase(); // NEW: also search by item ID
+        const itemName = r.cells[3].textContent.toLowerCase();
+        const destination = r.cells[7].textContent.toLowerCase();
+        const itemStatus = r.cells[9].textContent.toLowerCase();
+
+        // NEW: Include itemId in search
+        const ok = (shipmentId.includes(search) || itemId.includes(search) || itemName.includes(search)) &&
+                   (dest === '' || destination.includes(dest)) &&
+                   (status === '' || itemStatus.includes(status));
+        r.style.display = ok ? '' : 'none';
+      });
+    }
+
+    function exportToCSV() {
+      const headers = ['No', 'Shipment ID', 'Item ID', 'Item Name', 'QTY Shipped', 'Unit', 'Ship Date', 'Destination', 'Receiver', 'Status', 'Remarks'];
+      const rows = shippedItems.map((it, idx) => [
+        idx + 1, 
+        it.shipmentId || it.itemId || 'N/A', // NEW: fallback to itemId
+        it.itemId, 
+        it.itemName, 
+        it.quantity, 
+        it.unit, 
+        it.shipDate, 
+        it.destination, 
+        it.receiver, 
+        it.status, 
+        it.remarks || ''
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'shipped_materials_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    function exportToExcel() {
+      const wsData = [
+        ['No', 'Shipment ID', 'Item ID', 'Item Name', 'QTY Shipped', 'Unit', 'Ship Date', 'Destination', 'Receiver', 'Status', 'Remarks']
+      ];
+      shippedItems.forEach((it, idx) => {
+        wsData.push([
+          idx + 1, 
+          it.shipmentId || it.itemId || 'N/A', // NEW: fallback to itemId
+          it.itemId, 
+          it.itemName, 
+          it.quantity, 
+          it.unit, 
+          it.shipDate, 
+          it.destination, 
+          it.receiver, 
+          it.status, 
+          it.remarks || ''
+        ]);
+      });
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      XLSX.utils.book_append_sheet(wb, ws, 'Shipped Materials');
+      XLSX.writeFile(wb, 'shipped_materials_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    }
+
+    function printTable() {
+      const printWindow = window.open('', '', 'height=700,width=1000');
+
+      let printContent = `
+        <html>
+        <head>
+          <title>Shipped Materials - Print</title>
+          <style>
+            @media print {
+              @page { margin: 1cm; }
+              body { margin: 0; }
+            }
+            body {
+              font-family: Arial, sans-serif;
+              padding: 20px;
+              color: #333;
+            }
+            .print-header {
+              text-align: center;
+              margin-bottom: 30px;
+              border-bottom: 2px solid #333;
+              padding-bottom: 20px;
+            }
+            .print-header h1 {
+              margin: 0;
+              font-size: 24px;
+              color: #1e293b;
+            }
+            .print-info {
+              margin-top: 10px;
+              font-size: 12px;
+              color: #666;
+            }
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-top: 20px;
+            }
+            th, td {
+              border: 1px solid #ddd;
+              padding: 10px;
+              text-align: left;
+              font-size: 11px;
+            }
+            th {
+              background-color: #1e293b;
+              color: white;
+              font-weight: bold;
+            }
+            tr:nth-child(even) {
+              background-color: #f9fafb;
+            }
+          </style>
+        </head>
+        <body>
+          <div class="print-header">
+            <h1>🚚 INVENTORY MANAGEMENT SYSTEM</h1>
+            <h2 style="margin: 10px 0; color: #3b82f6;">Shipped Materials Report</h2>
+            <div class="print-info">
+              <p>Print Date: ${new Date().toLocaleDateString('en-GB')} ${new Date().toLocaleTimeString('en-GB')}</p>
+              <p>Total Shipments: ${shippedItems.length}</p>
+            </div>
+          </div>
+          
+          <table>
+            <thead>
+              <tr>
+                <th>No.</th>
+                <th>Shipment ID</th>
+                <th>Item ID</th>
+                <th>Item Name</th>
+                <th>QTY</th>
+                <th>Unit</th>
+                <th>Ship Date</th>
+                <th>Destination</th>
+                <th>Receiver</th>
+                <th>Status</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      shippedItems.forEach((item, idx) => {
+        printContent += `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${item.shipmentId || item.itemId || 'N/A'}</td>
+            <td>${item.itemId}</td>
+            <td>${escapeHtml(item.itemName)}</td>
+            <td>${item.quantity}</td>
+            <td>${item.unit}</td>
+            <td>${item.shipDate}</td>
+            <td>${escapeHtml(item.destination)}</td>
+            <td>${escapeHtml(item.receiver)}</td>
+            <td>${item.status}</td>
+            <td>${escapeHtml(item.remarks || '-')}</td>
+          </tr>
+        `;
+      });
+
+      printContent += `
+            </tbody>
+          </table>
+        </body>
+        </html>
+      `;
+
+      printWindow.document.write(printContent);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => {
+        printWindow.print();
+        printWindow.close();
+      }, 300);
+    }
+
+    document.getElementById('searchItem').addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') filterTable();
+    });
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    window.onclick = function(event) {
+      const shipModal = document.getElementById('shipModal');
+      const delModal = document.getElementById('deleteModal');
+      if (event.target === shipModal) {
+        closeShipModal();
+      }
+      if (event.target === delModal) {
+        closeDeleteModal();
+      }
+    };
+
+    // Navigation
+    document.querySelectorAll('.nav-button').forEach(b => {
+      b.addEventListener('click', function() {
+        document.querySelectorAll('.nav-button').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Init
+    loadData();
+    loadDynamicOptions();
+    renderTable();
+  </script>
+</body>
+</html>

@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sites - SITE DOCUMENTATION</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">📦 Inventory</div>
+    <a href="Dashboard.html" class="nav-button">🏠 Home</a>
+    <a href="Materials.html" class="nav-button">📦 Materials</a>
+    <a href="ShippedMaterials.html" class="nav-button">🚚 Shipped Materials</a>
+    <a href="Site.html" class="nav-button active">🏗️ Site</a>
+    <a href="Employee.html" class="nav-button">👥 Employee</a>
+    <a href="Settings.html" class="nav-button">⚙️ Settings</a>
+  </div>
+
+  <div class="main-content">
+    <div class="top-header">
+      <h1>SITE DOCUMENTATION - SITES</h1>
+      <div class="header-actions">
+        <button class="add-item-btn" onclick="openAddImageModal()">➕ Add Images to Site</button>
+      </div>
+    </div>
+
+    <!-- Filter Tabs by Status -->
+    <div class="filter-tabs">
+      <button class="tab-btn active" onclick="filterSites('all')">All Sites</button>
+      <button class="tab-btn" onclick="filterSites('Active')">Active</button>
+      <button class="tab-btn" onclick="filterSites('In Progress')">In Progress</button>
+      <button class="tab-btn" onclick="filterSites('Completed')">Completed</button>
+      <button class="tab-btn" onclick="filterSites('On Hold')">On Hold</button>
+    </div>
+
+    <!-- Site Folders Grid -->
+    <div class="site-folders-grid" id="siteFoldersGrid">
+      <!-- Folder cards will be inserted dynamically -->
+    </div>
+  </div>
+
+  <!-- Add Images to Site Modal -->
+  <div class="modal" id="addImageModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Images to Site</h2>
+        <button class="close-btn" onclick="closeAddImageModal()">×</button>
+      </div>
+
+      <form id="addImageForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Select Site *</label>
+            <select id="selectSite" required onchange="handleSiteSelection()">
+              <option value="">Choose existing site or create new</option>
+              <option value="__NEW__">➕ Create New Site</option>
+            </select>
+          </div>
+          <div class="form-group" id="newSiteNameGroup" style="display: none;">
+            <label>New Site Name *</label>
+            <input type="text" id="newSiteName" placeholder="Enter new site name" />
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <input type="text" id="siteLocation" required placeholder="Enter location" />
+          </div>
+          <div class="form-group">
+            <label>Status *</label>
+            <select id="siteStatus" required>
+              <option value="">Select status</option>
+              <option value="Active">Active</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Completed">Completed</option>
+              <option value="On Hold">On Hold</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="imageDate" required />
+          </div>
+          <div class="form-group">
+            <label>Project Manager</label>
+            <input type="text" id="projectManager" placeholder="Enter manager name" />
+          </div>
+        </div>
+
+        <div class="form-group-full">
+          <label>Description</label>
+          <textarea id="imageDescription" rows="2" placeholder="Enter description for these images"></textarea>
+        </div>
+
+        <div class="form-group-full">
+          <label>Upload Images (Multiple) *</label>
+          <div class="image-upload-section">
+            <div class="upload-controls">
+              <div class="file-input-wrapper">
+                <label for="sitePhotos" class="browse-btn">📁 Browse Images</label>
+                <input type="file" id="sitePhotos" accept="image/*" multiple required style="display:none" onchange="handleMultipleImageUpload(event)" />
+                <p class="file-name" id="fileCount">No files chosen</p>
+              </div>
+              <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">
+                Supported formats: JPG, PNG, GIF (Max 5MB each)
+              </p>
+            </div>
+          </div>
+          <div class="image-preview-grid" id="imagePreviewGrid">
+            <!-- Image previews will appear here -->
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeAddImageModal()">Cancel</button>
+          <button type="submit" class="btn-submit">💾 Save Images</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Site Gallery View Modal -->
+  <div class="modal" id="galleryModal">
+    <div class="modal-content gallery-modal-content">
+      <div class="modal-header">
+        <h2 id="galleryTitle">Site Gallery</h2>
+        <button class="close-btn" onclick="closeGalleryModal()">×</button>
+      </div>
+
+      <div class="gallery-info">
+        <div class="info-item">
+          <strong>📂 Total Images:</strong> <span id="totalImages"></span>
+        </div>
+        <div class="info-item">
+          <strong>📊 Status:</strong> <span id="galleryStatus"></span>
+        </div>
+      </div>
+
+      <!-- Gallery Items Grid -->
+      <div class="gallery-items-container" id="galleryItemsContainer">
+        <!-- Gallery items will be displayed here -->
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeGalleryModal()">Close</button>
+        <button type="button" class="delete-btn" onclick="openDeleteSiteModal()">🗑️ Delete Entire Site</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Detail Modal -->
+  <div class="modal" id="imageDetailModal">
+    <div class="modal-content" style="max-width: 900px;">
+      <div class="modal-header">
+        <h2>Image Details</h2>
+        <button class="close-btn" onclick="closeImageDetailModal()">×</button>
+      </div>
+
+      <div class="image-detail-content">
+        <div class="image-detail-preview">
+          <img id="detailImage" src="" alt="Detail" />
+        </div>
+        <div class="image-detail-info">
+          <div class="detail-info-item">
+            <strong>📍 Location:</strong> <span id="detailLocation"></span>
+          </div>
+          <div class="detail-info-item">
+            <strong>📅 Date:</strong> <span id="detailDate"></span>
+          </div>
+          <div class="detail-info-item">
+            <strong>📊 Status:</strong> <span id="detailStatus"></span>
+          </div>
+          <div class="detail-info-item">
+            <strong>👤 Manager:</strong> <span id="detailManager"></span>
+          </div>
+          <div class="detail-info-item">
+            <strong>📝 Description:</strong>
+            <p id="detailDescription"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeImageDetailModal()">Close</button>
+        <button type="button" class="delete-btn" onclick="deleteImageEntry()">🗑️ Delete This Entry</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Site Confirmation Modal -->
+  <div class="modal" id="deleteSiteModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>Confirm Delete Site</h2>
+        <button class="close-btn" onclick="closeDeleteSiteModal()">×</button>
+      </div>
+      <div style="padding: 20px 0;">
+        <p style="font-size: 16px; color: #e2e8f0; margin-bottom: 10px;">Are you sure you want to delete this entire site?</p>
+        <p style="font-size: 14px; color: #94a3b8;" id="deleteSiteInfo"></p>
+        <p style="font-size: 13px; color: #ef4444; margin-top: 10px;">This will delete all images and data for this site!</p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeDeleteSiteModal()">Cancel</button>
+        <button type="button" class="btn-submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);" onclick="confirmDeleteSite()">🗑️ Delete Site</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SITES_STORAGE_KEY = 'sitesData_v2';
+    let siteImages = [];
+    let currentImages = [];
+    let currentSiteName = null;
+    let currentFilter = 'all';
+    let currentImageId = null;
+
+    // Load data
+    function loadSites() {
+      const raw = localStorage.getItem(SITES_STORAGE_KEY);
+      siteImages = raw ? JSON.parse(raw) : [];
+      console.log('Loaded site images:', siteImages.length);
+    }
+
+    function saveSites() {
+      localStorage.setItem(SITES_STORAGE_KEY, JSON.stringify(siteImages));
+    }
+
+    function generateImageId() {
+      return 'IMG-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+    }
+
+    function renderSiteFolders() {
+      const grid = document.getElementById('siteFoldersGrid');
+      grid.innerHTML = '';
+
+      // Group images by site name
+      const groupedBySite = {};
+      siteImages.forEach(img => {
+        if (!groupedBySite[img.siteName]) {
+          groupedBySite[img.siteName] = [];
+        }
+        groupedBySite[img.siteName].push(img);
+      });
+
+      // Filter by status if needed
+      let sitesToShow = Object.keys(groupedBySite);
+      if (currentFilter !== 'all') {
+        sitesToShow = sitesToShow.filter(siteName => {
+          return groupedBySite[siteName].some(img => img.status === currentFilter);
+        });
+      }
+
+      if (sitesToShow.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><p>📂 No sites found. Click "Add Images to Site" to get started.</p></div>';
+        return;
+      }
+
+      sitesToShow.sort().forEach(siteName => {
+        const siteGroup = groupedBySite[siteName];
+        
+        // Get latest status from the group
+        const latestStatus = siteGroup[siteGroup.length - 1].status;
+        
+        // Count total images across all entries
+        const totalImages = siteGroup.reduce((sum, entry) => sum + entry.images.length, 0);
+        
+        // Get cover image (first image from latest entry)
+        const coverImage = siteGroup[siteGroup.length - 1].images[0] || 'https://via.placeholder.com/400x300?text=No+Image';
+
+        const folderCard = document.createElement('div');
+        folderCard.className = 'site-folder-card';
+        folderCard.onclick = () => openSiteGallery(siteName);
+
+        folderCard.innerHTML = `
+          <div class="folder-icon">
+            <div class="folder-cover">
+              <img src="${coverImage}" alt="${escapeHtml(siteName)}">
+            </div>
+            <div class="folder-badge">📁</div>
+          </div>
+          <div class="folder-content">
+            <h3 class="folder-name">${escapeHtml(siteName)}</h3>
+            <div class="folder-info">
+              <span class="folder-count">📷 ${totalImages} ${totalImages === 1 ? 'image' : 'images'}</span>
+              <span class="status-badge ${getStatusClass(latestStatus)}">${latestStatus}</span>
+            </div>
+            <p class="folder-entries">${siteGroup.length} ${siteGroup.length === 1 ? 'entry' : 'entries'}</p>
+          </div>
+        `;
+
+        grid.appendChild(folderCard);
+      });
+    }
+
+    function filterSites(status) {
+      currentFilter = status;
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      event.target.classList.add('active');
+      renderSiteFolders();
+    }
+
+    function getStatusClass(status) {
+      return status === 'Active' ? 'status-in-stock' :
+             status === 'In Progress' ? 'status-consumable' :
+             status === 'Completed' ? 'status-innovative' :
+             'status-low';
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function openAddImageModal() {
+      document.getElementById('addImageForm').reset();
+      currentImages = [];
+      document.getElementById('imagePreviewGrid').innerHTML = '';
+      document.getElementById('fileCount').textContent = 'No files chosen';
+      
+      // Populate site dropdown
+      const selectSite = document.getElementById('selectSite');
+      selectSite.innerHTML = '<option value="">Choose existing site or create new</option><option value="__NEW__">➕ Create New Site</option>';
+      
+      const uniqueSites = [...new Set(siteImages.map(img => img.siteName))].sort();
+      uniqueSites.forEach(siteName => {
+        const option = document.createElement('option');
+        option.value = siteName;
+        option.textContent = siteName;
+        selectSite.appendChild(option);
+      });
+      
+      setCurrentDate();
+      document.getElementById('addImageModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeAddImageModal() {
+      document.getElementById('addImageModal').classList.remove('active');
+      document.getElementById('addImageForm').reset();
+      currentImages = [];
+      document.body.style.overflow = 'auto';
+    }
+
+    function handleSiteSelection() {
+      const selectValue = document.getElementById('selectSite').value;
+      const newSiteGroup = document.getElementById('newSiteNameGroup');
+      const newSiteInput = document.getElementById('newSiteName');
+      
+      if (selectValue === '__NEW__') {
+        newSiteGroup.style.display = 'block';
+        newSiteInput.required = true;
+      } else {
+        newSiteGroup.style.display = 'none';
+        newSiteInput.required = false;
+        newSiteInput.value = '';
+        
+        // Auto-fill data from existing site
+        if (selectValue) {
+          const existingEntry = siteImages.find(img => img.siteName === selectValue);
+          if (existingEntry) {
+            document.getElementById('siteLocation').value = existingEntry.location;
+            document.getElementById('siteStatus').value = existingEntry.status;
+            document.getElementById('projectManager').value = existingEntry.projectManager || '';
+          }
+        }
+      }
+    }
+
+    function setCurrentDate() {
+      const d = new Date().toISOString().split('T')[0];
+      document.getElementById('imageDate').value = d;
+    }
+
+    function handleMultipleImageUpload(e) {
+      const files = Array.from(e.target.files);
+      const previewGrid = document.getElementById('imagePreviewGrid');
+      previewGrid.innerHTML = '';
+      currentImages = [];
+      
+      if (files.length === 0) return;
+
+      document.getElementById('fileCount').textContent = `${files.length} file(s) selected`;
+
+      files.forEach(file => {
+        if (file.size > 5 * 1024 * 1024) {
+          alert(`File ${file.name} is too large (max 5MB)`);
+          return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          currentImages.push(evt.target.result);
+          
+          const imgContainer = document.createElement('div');
+          imgContainer.className = 'image-preview-item';
+          imgContainer.innerHTML = `
+            <img src="${evt.target.result}" alt="Preview">
+            <button type="button" class="remove-image-btn" onclick="removeImage(${currentImages.length - 1})">×</button>
+          `;
+          previewGrid.appendChild(imgContainer);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function removeImage(index) {
+      currentImages.splice(index, 1);
+      const previewGrid = document.getElementById('imagePreviewGrid');
+      previewGrid.children[index].remove();
+      document.getElementById('fileCount').textContent = `${currentImages.length} file(s) selected`;
+    }
+
+    document.getElementById('addImageForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const selectValue = document.getElementById('selectSite').value;
+      const siteName = selectValue === '__NEW__' 
+        ? document.getElementById('newSiteName').value.trim()
+        : selectValue;
+
+      if (!siteName) {
+        alert('Please select or create a site');
+        return;
+      }
+
+      if (currentImages.length === 0) {
+        alert('Please select at least one image');
+        return;
+      }
+
+      const imageEntry = {
+        id: generateImageId(),
+        siteName: siteName,
+        location: document.getElementById('siteLocation').value.trim(),
+        status: document.getElementById('siteStatus').value,
+        date: new Date(document.getElementById('imageDate').value).toLocaleDateString('en-GB'),
+        projectManager: document.getElementById('projectManager').value.trim(),
+        description: document.getElementById('imageDescription').value.trim(),
+        images: [...currentImages],
+        addedOn: new Date().toISOString()
+      };
+
+      siteImages.push(imageEntry);
+      saveSites();
+      renderSiteFolders();
+      closeAddImageModal();
+      alert(`Successfully added ${currentImages.length} image(s) to ${siteName}!`);
+    });
+
+    function openSiteGallery(siteName) {
+      currentSiteName = siteName;
+      const siteEntries = siteImages.filter(img => img.siteName === siteName);
+      
+      const totalImages = siteEntries.reduce((sum, entry) => sum + entry.images.length, 0);
+      const latestStatus = siteEntries[siteEntries.length - 1].status;
+
+      document.getElementById('galleryTitle').textContent = siteName;
+      document.getElementById('totalImages').textContent = `${totalImages} images in ${siteEntries.length} ${siteEntries.length === 1 ? 'entry' : 'entries'}`;
+      document.getElementById('galleryStatus').innerHTML = `<span class="status-badge ${getStatusClass(latestStatus)}">${latestStatus}</span>`;
+
+      const container = document.getElementById('galleryItemsContainer');
+      container.innerHTML = '';
+
+      // Display each entry with its images
+      siteEntries.reverse().forEach((entry, entryIndex) => {
+        const entrySection = document.createElement('div');
+        entrySection.className = 'gallery-entry-section';
+
+        const entryHeader = document.createElement('div');
+        entryHeader.className = 'gallery-entry-header';
+        entryHeader.innerHTML = `
+          <div class="entry-info">
+            <h4>Entry ${siteEntries.length - entryIndex}</h4>
+            <span>📍 ${escapeHtml(entry.location)}</span>
+            <span>📅 ${entry.date}</span>
+            ${entry.projectManager ? `<span>👤 ${escapeHtml(entry.projectManager)}</span>` : ''}
+            <span class="status-badge ${getStatusClass(entry.status)}">${entry.status}</span>
+          </div>
+          <div class="entry-description">
+            ${entry.description ? escapeHtml(entry.description) : 'No description'}
+          </div>
+        `;
+        entrySection.appendChild(entryHeader);
+
+        const entryGrid = document.createElement('div');
+        entryGrid.className = 'gallery-entry-grid';
+
+        entry.images.forEach((img, imgIndex) => {
+          const imgDiv = document.createElement('div');
+          imgDiv.className = 'gallery-image-item';
+          imgDiv.innerHTML = `<img src="${img}" alt="Image ${imgIndex + 1}" onclick="openImageDetail('${entry.id}', ${imgIndex})">`;
+          entryGrid.appendChild(imgDiv);
+        });
+
+        entrySection.appendChild(entryGrid);
+        container.appendChild(entrySection);
+      });
+
+      document.getElementById('galleryModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGalleryModal() {
+      document.getElementById('galleryModal').classList.remove('active');
+      currentSiteName = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    function openImageDetail(entryId, imageIndex) {
+      const entry = siteImages.find(e => e.id === entryId);
+      if (!entry) return;
+
+      currentImageId = entryId;
+      
+      document.getElementById('detailImage').src = entry.images[imageIndex];
+      document.getElementById('detailLocation').textContent = entry.location;
+      document.getElementById('detailDate').textContent = entry.date;
+      document.getElementById('detailStatus').innerHTML = `<span class="status-badge ${getStatusClass(entry.status)}">${entry.status}</span>`;
+      document.getElementById('detailManager').textContent = entry.projectManager || 'N/A';
+      document.getElementById('detailDescription').textContent = entry.description || 'No description available';
+
+      document.getElementById('imageDetailModal').classList.add('active');
+    }
+
+    function closeImageDetailModal() {
+      document.getElementById('imageDetailModal').classList.remove('active');
+      currentImageId = null;
+    }
+
+    function deleteImageEntry() {
+      if (!currentImageId) return;
+      
+      if (!confirm('Are you sure you want to delete this entire entry with all its images?')) {
+        return;
+      }
+
+      const index = siteImages.findIndex(e => e.id === currentImageId);
+      if (index >= 0) {
+        siteImages.splice(index, 1);
+        saveSites();
+        closeImageDetailModal();
+        closeGalleryModal();
+        renderSiteFolders();
+        alert('Entry deleted successfully!');
+      }
+    }
+
+    function openDeleteSiteModal() {
+      if (!currentSiteName) return;
+      
+      const siteEntries = siteImages.filter(img => img.siteName === currentSiteName);
+      const totalImages = siteEntries.reduce((sum, entry) => sum + entry.images.length, 0);
+      
+      document.getElementById('deleteSiteInfo').textContent = `Site: ${currentSiteName} (${siteEntries.length} entries, ${totalImages} images)`;
+      document.getElementById('deleteSiteModal').classList.add('active');
+    }
+
+    function closeDeleteSiteModal() {
+      document.getElementById('deleteSiteModal').classList.remove('active');
+    }
+
+    function confirmDeleteSite() {
+      if (!currentSiteName) return;
+      
+      siteImages = siteImages.filter(img => img.siteName !== currentSiteName);
+      saveSites();
+      closeDeleteSiteModal();
+      closeGalleryModal();
+      renderSiteFolders();
+      alert('Site deleted successfully!');
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('active');
+    }
+
+    window.onclick = function(event) {
+      const addModal = document.getElementById('addImageModal');
+      const galleryModal = document.getElementById('galleryModal');
+      const detailModal = document.getElementById('imageDetailModal');
+      const delModal = document.getElementById('deleteSiteModal');
+      
+      if (event.target === addModal) closeAddImageModal();
+      if (event.target === galleryModal) closeGalleryModal();
+      if (event.target === detailModal) closeImageDetailModal();
+      if (event.target === delModal) closeDeleteSiteModal();
+    };
+
+    // Navigation
+    document.querySelectorAll('.nav-button').forEach(b => {
+      b.addEventListener('click', function() {
+        document.querySelectorAll('.nav-button').forEach(x => x.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+
+    // Init
+    loadSites();
+    renderSiteFolders();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management - Inventory System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+    
+    <div class="sidebar" id="sidebar">
+        <div class="logo">📦 Inventory</div>
+        <a href="Dashboard.html" class="nav-button">🏠 Home</a>
+        <a href="Materials.html" class="nav-button">📦 Materials</a>
+        <a href="ShippedMaterials.html" class="nav-button">🚚 Shipped Materials</a>
+        <a href="Site.html" class="nav-button">🏗️ Site</a>
+        <a href="Employee.html" class="nav-button active">👥 Employee</a>
+        <a href="Settings.html" class="nav-button">⚙️ Settings</a>
+    </div>
+
+    <div class="main-content">
+        <div class="top-header">
+            <h1>EMPLOYEE MANAGEMENT SYSTEM</h1>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="employee-tabs">
+            <button class="employee-tab-btn active" onclick="switchTab('employees')">👥 Employee List</button>
+            <button class="employee-tab-btn" onclick="switchTab('dtr')">🕐 DTR (Daily Time Record)</button>
+            <button class="employee-tab-btn" onclick="switchTab('payroll')">💰 Payroll</button>
+        </div>
+
+        <!-- EMPLOYEE LIST TAB -->
+        <div id="employeesTab" class="tab-content active">
+            <div class="tab-header">
+                <h2>👥 Employee List</h2>
+                <button class="add-item-btn" onclick="openEmployeeModal()">➕ Add Employee</button>
+            </div>
+
+            <div class="table-container">
+                <table id="employeeTable">
+                    <thead>
+                        <tr>
+                            <th>Photo</th>
+                            <th>Emp ID</th>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th>Wage/Day</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                            <th>Contact</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DTR TAB -->
+        <div id="dtrTab" class="tab-content">
+            <div class="tab-header">
+                <h2>🕐 Daily Time Record</h2>
+                <button class="add-item-btn" onclick="openDTRModal()">➕ Add DTR Entry</button>
+            </div>
+
+            <div class="dtr-filters">
+                <div class="filter-group">
+                    <label>Filter by Employee:</label>
+                    <select id="dtrEmployeeFilter" onchange="filterDTR()">
+                        <option value="">All Employees</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Filter by Month:</label>
+                    <input type="month" id="dtrMonthFilter" onchange="filterDTR()">
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="dtrTable">
+                    <thead>
+                        <tr>
+                            <th>DTR ID</th>
+                            <th>Emp ID</th>
+                            <th>Name</th>
+                            <th>Date</th>
+                            <th>Time In</th>
+                            <th>Time Out</th>
+                            <th>Hours Worked</th>
+                            <th>OT Hours</th>
+                            <th>Day Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PAYROLL TAB -->
+        <div id="payrollTab" class="tab-content">
+            <div class="tab-header">
+                <h2>💰 Payroll Summary</h2>
+                <div class="header-actions">
+                    <button class="print-btn" onclick="printPayrollSummary()">🖨️ Print Summary</button>
+                    <button class="print-btn" onclick="printWeeklyPayslips()">📄 Print Weekly Payslips</button>
+                </div>
+            </div>
+
+            <div class="payroll-filters">
+                <div class="filter-group">
+                    <label>Period Type:</label>
+                    <select id="periodType" onchange="updatePeriodFilter()">
+                        <option value="monthly">Monthly</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+                <div class="filter-group" id="monthlyFilter">
+                    <label>Select Month:</label>
+                    <input type="month" id="payrollMonth" onchange="generatePayroll()">
+                </div>
+                <div class="filter-group" id="weeklyFilter" style="display: none;">
+                    <label>Select Week:</label>
+                    <select id="payrollWeek" onchange="generatePayroll()">
+                        <option value="">Select Week</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Select Employee:</label>
+                    <select id="payrollEmployeeSelect" onchange="generatePayroll()">
+                        <option value="">All Employees</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table id="payrollTable">
+                    <thead>
+                        <tr>
+                            <th>Emp ID</th>
+                            <th>Name</th>
+                            <th>Position</th>
+                            <th>Days Worked</th>
+                            <th>Regular Hours</th>
+                            <th>OT Hours</th>
+                            <th>Gross Pay</th>
+                            <th>Deductions</th>
+                            <th>Net Pay</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- EMPLOYEE MODAL -->
+    <div class="modal" id="employeeModal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2 id="employeeModalTitle">Add New Employee</h2>
+                <button class="close-btn" onclick="closeEmployeeModal()">×</button>
+            </div>
+
+            <form id="employeeForm">
+                <div class="form-section">
+                    <h3>Personal Information</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>Employee ID</label>
+                            <input type="text" id="empId" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Full Name *</label>
+                            <input type="text" id="empName" required placeholder="Enter full name">
+                        </div>
+                        <div class="form-group">
+                            <label>Position *</label>
+                            <select id="empPosition" required>
+                                <option value="">Select Position</option>
+                                <option value="Gen-Foreman">Gen-Foreman</option>
+                                <option value="Foreman">Foreman</option>
+                                <option value="Leadman">Leadman</option>
+                                <option value="Skilled">Skilled</option>
+                                <option value="Labor">Labor</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Wage Per Day (₱) *</label>
+                            <input type="number" id="empWage" required placeholder="0.00" step="0.01" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Age *</label>
+                            <input type="number" id="empAge" required placeholder="18" min="18" max="100">
+                        </div>
+                        <div class="form-group">
+                            <label>Gender *</label>
+                            <select id="empGender" required>
+                                <option value="">Select Gender</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Contact Number *</label>
+                            <input type="tel" id="empContact" required placeholder="09XX-XXX-XXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>Address *</label>
+                            <input type="text" id="empAddress" required placeholder="Complete address">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Government Contributions & Insurance</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>SSS Number</label>
+                            <input type="text" id="empSSS" placeholder="XX-XXXXXXX-X">
+                        </div>
+                        <div class="form-group">
+                            <label>SSS Contribution (₱)</label>
+                            <input type="number" id="empSSSAmount" placeholder="0.00" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>PhilHealth Number</label>
+                            <input type="text" id="empPhilHealth" placeholder="XX-XXXXXXXXX-X">
+                        </div>
+                        <div class="form-group">
+                            <label>PhilHealth Contribution (₱)</label>
+                            <input type="number" id="empPhilHealthAmount" placeholder="0.00" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Pag-IBIG Number</label>
+                            <input type="text" id="empPagibig" placeholder="XXXX-XXXX-XXXX">
+                        </div>
+                        <div class="form-group">
+                            <label>Pag-IBIG Contribution (₱)</label>
+                            <input type="number" id="empPagibigAmount" placeholder="0.00" step="0.01" min="0" value="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Other Insurance</label>
+                            <input type="text" id="empOtherInsurance" placeholder="Insurance name">
+                        </div>
+                        <div class="form-group">
+                            <label>Other Insurance Amount (₱)</label>
+                            <input type="number" id="empOtherAmount" placeholder="0.00" step="0.01" min="0" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>Employee Photo</h3>
+                    <div class="image-upload-section">
+                        <div class="upload-controls">
+                            <div class="file-input-wrapper">
+                                <label for="empPhoto" class="browse-btn">📁 Browse Photo</label>
+                                <input type="file" id="empPhoto" accept="image/*" style="display:none" onchange="handleEmployeePhoto(event)">
+                                <p class="file-name" id="empPhotoName">No file chosen</p>
+                            </div>
+                        </div>
+                        <div class="employee-photo-preview" id="empPhotoPreview">
+                            <div class="photo-placeholder">👤</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeEmployeeModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">💾 Save Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DTR MODAL -->
+    <div class="modal" id="dtrModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="dtrModalTitle">Add DTR Entry</h2>
+                <button class="close-btn" onclick="closeDTRModal()">×</button>
+            </div>
+
+            <form id="dtrForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>DTR ID</label>
+                        <input type="text" id="dtrId" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Employee *</label>
+                        <select id="dtrEmployee" required onchange="updateEmployeeName()">
+                            <option value="">Select Employee</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Employee Name</label>
+                        <input type="text" id="dtrEmployeeName" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>Date *</label>
+                        <input type="date" id="dtrDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Time In *</label>
+                        <input type="time" id="dtrTimeIn" required onchange="calculateHours()">
+                    </div>
+                    <div class="form-group">
+                        <label>Time Out *</label>
+                        <input type="time" id="dtrTimeOut" required onchange="calculateHours()">
+                    </div>
+                    <div class="form-group">
+                        <label>Day Category *</label>
+                        <select id="dtrDayType" required>
+                            <option value="Regular">Regular Day</option>
+                            <option value="Rest Day">Rest Day</option>
+                            <option value="Holiday">Holiday</option>
+                            <option value="Special Holiday">Special Holiday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Hours Worked</label>
+                        <input type="text" id="dtrHoursWorked" readonly>
+                    </div>
+                    <div class="form-group">
+                        <label>OT Hours</label>
+                        <input type="text" id="dtrOTHours" readonly>
+                    </div>
+                </div>
+
+                <div class="dtr-computation-info">
+                    <p><strong>Note:</strong> Lunch break (1 hour) is automatically deducted. Regular hours: 8hrs. Excess hours are considered as OT.</p>
+                    <p><strong>Day Multipliers:</strong> Regular (x1), Rest Day (x1.69), Special Holiday (x1.69), Holiday (x2)</p>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" onclick="closeDTRModal()">Cancel</button>
+                    <button type="submit" class="btn-submit">💾 Save DTR</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PAYSLIP MODAL -->
+    <div class="modal" id="payslipModal">
+        <div class="modal-content payslip-modal">
+            <div class="modal-header">
+                <h2>Payslip</h2>
+                <button class="close-btn" onclick="closePayslipModal()">×</button>
+            </div>
+
+            <div id="payslipContent" class="payslip-content">
+                <!-- Payslip will be generated here -->
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" onclick="closePayslipModal()">Close</button>
+                <button type="button" class="print-btn" onclick="printPayslip()">🖨️ Print Payslip</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const EMPLOYEES_KEY = 'employeesData_v1';
+        const DTR_KEY = 'dtrData_v1';
+        let employees = [];
+        let dtrRecords = [];
+        let empCounter = 1;
+        let dtrCounter = 1;
+        let editingEmpId = null;
+        let editingDtrId = null;
+        let currentEmpPhoto = null;
+
+        // ========== INITIALIZATION ==========
+        function loadData() {
+            const empData = localStorage.getItem(EMPLOYEES_KEY);
+            employees = empData ? JSON.parse(empData) : [];
+            
+            const dtrData = localStorage.getItem(DTR_KEY);
+            dtrRecords = dtrData ? JSON.parse(dtrData) : [];
+
+            const empNums = employees.map(e => {
+                const m = e.id && e.id.match(/EMP-(\d+)/);
+                return m ? parseInt(m[1], 10) : 0;
+            });
+            empCounter = empNums.length > 0 ? Math.max(...empNums) + 1 : 1;
+
+            const dtrNums = dtrRecords.map(d => {
+                const m = d.id && d.id.match(/DTR-(\d+)/);
+                return m ? parseInt(m[1], 10) : 0;
+            });
+            dtrCounter = dtrNums.length > 0 ? Math.max(...dtrNums) + 1 : 1;
+        }
+
+        function saveEmployees() {
+            localStorage.setItem(EMPLOYEES_KEY, JSON.stringify(employees));
+        }
+
+        function saveDTR() {
+            localStorage.setItem(DTR_KEY, JSON.stringify(dtrRecords));
+        }
+
+        function generateEmpId() {
+            return 'EMP-' + String(empCounter++).padStart(4, '0');
+        }
+
+        function generateDtrId() {
+            return 'DTR-' + String(dtrCounter++).padStart(6, '0');
+        }
+
+        // ========== TAB SWITCHING ==========
+        function switchTab(tab) {
+            document.querySelectorAll('.employee-tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+            event.target.classList.add('active');
+            
+            if (tab === 'employees') {
+                document.getElementById('employeesTab').classList.add('active');
+                renderEmployees();
+            } else if (tab === 'dtr') {
+                document.getElementById('dtrTab').classList.add('active');
+                populateDTRFilters();
+                renderDTR();
+            } else if (tab === 'payroll') {
+                document.getElementById('payrollTab').classList.add('active');
+                populatePayrollFilters();
+                generatePayroll();
+            }
+        }
+
+        // ========== EMPLOYEE MANAGEMENT ==========
+        function renderEmployees() {
+            const tbody = document.querySelector('#employeeTable tbody');
+            tbody.innerHTML = '';
+
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="9" style="text-align: center; padding: 40px; color: #94a3b8;">No employees found</td></tr>';
+                return;
+            }
+
+            employees.forEach(emp => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><div class="employee-photo-small">${emp.photo ? `<img src="${emp.photo}" alt="${emp.name}">` : '👤'}</div></td>
+                    <td>${emp.id}</td>
+                    <td>${escapeHtml(emp.name)}</td>
+                    <td><span class="position-badge">${emp.position}</span></td>
+                    <td>₱${parseFloat(emp.wage).toFixed(2)}</td>
+                    <td>${emp.age}</td>
+                    <td>${emp.gender}</td>
+                    <td>${emp.contact}</td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editEmployee('${emp.id}')">✏️</button>
+                        <button class="action-btn delete-btn" onclick="deleteEmployee('${emp.id}')">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function openEmployeeModal() {
+            editingEmpId = null;
+            currentEmpPhoto = null;
+            document.getElementById('employeeModalTitle').textContent = 'Add New Employee';
+            document.getElementById('employeeForm').reset();
+            document.getElementById('empId').value = generateEmpId();
+            document.getElementById('empPhotoPreview').innerHTML = '<div class="photo-placeholder">👤</div>';
+            document.getElementById('empPhotoName').textContent = 'No file chosen';
+            document.getElementById('employeeModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employeeModal').classList.remove('active');
+            document.getElementById('employeeForm').reset();
+            editingEmpId = null;
+            currentEmpPhoto = null;
+            document.body.style.overflow = 'auto';
+        }
+
+        function handleEmployeePhoto(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File is too large (max 5MB)');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                currentEmpPhoto = evt.target.result;
+                document.getElementById('empPhotoPreview').innerHTML = `<img src="${currentEmpPhoto}" alt="Preview">`;
+                document.getElementById('empPhotoName').textContent = file.name;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('employeeForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const employee = {
+                id: document.getElementById('empId').value,
+                name: document.getElementById('empName').value.trim(),
+                position: document.getElementById('empPosition').value,
+                wage: parseFloat(document.getElementById('empWage').value),
+                age: parseInt(document.getElementById('empAge').value),
+                gender: document.getElementById('empGender').value,
+                contact: document.getElementById('empContact').value.trim(),
+                address: document.getElementById('empAddress').value.trim(),
+                sss: document.getElementById('empSSS').value.trim(),
+                sssAmount: parseFloat(document.getElementById('empSSSAmount').value) || 0,
+                philHealth: document.getElementById('empPhilHealth').value.trim(),
+                philHealthAmount: parseFloat(document.getElementById('empPhilHealthAmount').value) || 0,
+                pagibig: document.getElementById('empPagibig').value.trim(),
+                pagibigAmount: parseFloat(document.getElementById('empPagibigAmount').value) || 0,
+                otherInsurance: document.getElementById('empOtherInsurance').value.trim(),
+                otherAmount: parseFloat(document.getElementById('empOtherAmount').value) || 0,
+                photo: currentEmpPhoto || null
+            };
+
+            if (editingEmpId) {
+                const idx = employees.findIndex(e => e.id === editingEmpId);
+                if (idx >= 0) employees[idx] = employee;
+            } else {
+                employees.push(employee);
+            }
+
+            saveEmployees();
+            renderEmployees();
+            closeEmployeeModal();
+            alert('Employee saved successfully!');
+        });
+
+        function editEmployee(empId) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+
+            editingEmpId = empId;
+            document.getElementById('employeeModalTitle').textContent = 'Edit Employee';
+            document.getElementById('empId').value = emp.id;
+            document.getElementById('empName').value = emp.name;
+            document.getElementById('empPosition').value = emp.position;
+            document.getElementById('empWage').value = emp.wage;
+            document.getElementById('empAge').value = emp.age;
+            document.getElementById('empGender').value = emp.gender;
+            document.getElementById('empContact').value = emp.contact;
+            document.getElementById('empAddress').value = emp.address;
+            document.getElementById('empSSS').value = emp.sss || '';
+            document.getElementById('empSSSAmount').value = emp.sssAmount || 0;
+            document.getElementById('empPhilHealth').value = emp.philHealth || '';
+            document.getElementById('empPhilHealthAmount').value = emp.philHealthAmount || 0;
+            document.getElementById('empPagibig').value = emp.pagibig || '';
+            document.getElementById('empPagibigAmount').value = emp.pagibigAmount || 0;
+            document.getElementById('empOtherInsurance').value = emp.otherInsurance || '';
+            document.getElementById('empOtherAmount').value = emp.otherAmount || 0;
+
+            currentEmpPhoto = emp.photo;
+            if (emp.photo) {
+                document.getElementById('empPhotoPreview').innerHTML = `<img src="${emp.photo}" alt="Preview">`;
+                document.getElementById('empPhotoName').textContent = 'Photo uploaded';
+            } else {
+                document.getElementById('empPhotoPreview').innerHTML = '<div class="photo-placeholder">👤</div>';
+                document.getElementById('empPhotoName').textContent = 'No file chosen';
+            }
+
+            document.getElementById('employeeModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function deleteEmployee(empId) {
+            if (!confirm('Are you sure you want to delete this employee?')) return;
+
+            const idx = employees.findIndex(e => e.id === empId);
+            if (idx >= 0) {
+                employees.splice(idx, 1);
+                saveEmployees();
+                renderEmployees();
+                alert('Employee deleted successfully!');
+            }
+        }
+
+        // ========== DTR MANAGEMENT ==========
+        function populateDTRFilters() {
+            const empFilter = document.getElementById('dtrEmployeeFilter');
+            const dtrEmpSelect = document.getElementById('dtrEmployee');
+            
+            empFilter.innerHTML = '<option value="">All Employees</option>';
+            dtrEmpSelect.innerHTML = '<option value="">Select Employee</option>';
+
+            employees.forEach(emp => {
+                empFilter.innerHTML += `<option value="${emp.id}">${emp.id} - ${emp.name}</option>`;
+                dtrEmpSelect.innerHTML += `<option value="${emp.id}">${emp.id} - ${emp.name}</option>`;
+            });
+
+            const today = new Date();
+            document.getElementById('dtrMonthFilter').value = today.toISOString().slice(0, 7);
+        }
+
+        function renderDTR() {
+            const tbody = document.querySelector('#dtrTable tbody');
+            tbody.innerHTML = '';
+
+            let filteredRecords = [...dtrRecords];
+
+            const empFilter = document.getElementById('dtrEmployeeFilter').value;
+            const monthFilter = document.getElementById('dtrMonthFilter').value;
+
+            if (empFilter) {
+                filteredRecords = filteredRecords.filter(d => d.empId === empFilter);
+            }
+
+            if (monthFilter) {
+                filteredRecords = filteredRecords.filter(d => d.date.startsWith(monthFilter));
+            }
+
+            if (filteredRecords.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px; color: #94a3b8;">No DTR records found</td></tr>';
+                return;
+            }
+
+            filteredRecords.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(dtr => {
+                const multiplier = dtr.multiplier || 1;
+                let multiplierText = '';
+                
+                if (multiplier !== 1) {
+                    multiplierText = ` (x${multiplier})`;
+                }
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${dtr.id}</td>
+                    <td>${dtr.empId}</td>
+                    <td>${escapeHtml(dtr.empName)}</td>
+                    <td>${formatDate(dtr.date)}</td>
+                    <td>${dtr.timeIn}</td>
+                    <td>${dtr.timeOut}</td>
+                    <td>${dtr.hoursWorked.toFixed(2)} hrs${multiplierText}</td>
+                    <td>${dtr.otHours.toFixed(2)} hrs${multiplierText}</td>
+                    <td><span class="day-type-badge ${dtr.dayType.replace(' ', '-').toLowerCase()}">${dtr.dayType}</span></td>
+                    <td>
+                        <button class="action-btn edit-btn" onclick="editDTR('${dtr.id}')">✏️</button>
+                        <button class="action-btn delete-btn" onclick="deleteDTR('${dtr.id}')">🗑️</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function filterDTR() {
+            renderDTR();
+        }
+
+        function openDTRModal() {
+            editingDtrId = null;
+            document.getElementById('dtrModalTitle').textContent = 'Add DTR Entry';
+            document.getElementById('dtrForm').reset();
+            document.getElementById('dtrId').value = generateDtrId();
+            
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('dtrDate').value = today;
+            
+            populateDTRFilters();
+            document.getElementById('dtrModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeDTRModal() {
+            document.getElementById('dtrModal').classList.remove('active');
+            document.getElementById('dtrForm').reset();
+            editingDtrId = null;
+            document.body.style.overflow = 'auto';
+        }
+
+        function updateEmployeeName() {
+            const empId = document.getElementById('dtrEmployee').value;
+            const emp = employees.find(e => e.id === empId);
+            document.getElementById('dtrEmployeeName').value = emp ? emp.name : '';
+        }
+
+        function calculateHours() {
+            const timeIn = document.getElementById('dtrTimeIn').value;
+            const timeOut = document.getElementById('dtrTimeOut').value;
+
+            if (!timeIn || !timeOut) return;
+
+            const inTime = new Date('2000-01-01 ' + timeIn);
+            const outTime = new Date('2000-01-01 ' + timeOut);
+
+            let totalHours = (outTime - inTime) / (1000 * 60 * 60);
+            totalHours = Math.max(0, totalHours - 1);
+            const regularHours = Math.min(8, totalHours);
+            const otHours = Math.max(0, totalHours - 8);
+
+            const dayType = document.getElementById('dtrDayType').value;
+            let multiplier = 1;
+            let multiplierText = '';
+
+            switch(dayType) {
+                case 'Regular':
+                    multiplier = 1;
+                    multiplierText = '(x1)';
+                    break;
+                case 'Rest Day':
+                    multiplier = 1.69;
+                    multiplierText = '(x1.69)';
+                    break;
+                case 'Special Holiday':
+                    multiplier = 1.69;
+                    multiplierText = '(x1.69)';
+                    break;
+                case 'Holiday':
+                    multiplier = 2;
+                    multiplierText = '(x2)';
+                    break;
+            }
+
+            document.getElementById('dtrHoursWorked').value = `${regularHours.toFixed(2)} hrs ${multiplierText}`;
+            document.getElementById('dtrOTHours').value = `${otHours.toFixed(2)} hrs ${multiplierText}`;
+        }
+
+        document.getElementById('dtrForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const timeIn = document.getElementById('dtrTimeIn').value;
+            const timeOut = document.getElementById('dtrTimeOut').value;
+            const inTime = new Date('2000-01-01 ' + timeIn);
+            const outTime = new Date('2000-01-01 ' + timeOut);
+            let totalHours = (outTime - inTime) / (1000 * 60 * 60);
+            totalHours = Math.max(0, totalHours - 1);
+            const regularHours = Math.min(8, totalHours);
+            const otHours = Math.max(0, totalHours - 8);
+
+            const dayType = document.getElementById('dtrDayType').value;
+            let multiplier = 1;
+
+            switch(dayType) {
+                case 'Regular':
+                    multiplier = 1;
+                    break;
+                case 'Rest Day':
+                case 'Special Holiday':
+                    multiplier = 1.69;
+                    break;
+                case 'Holiday':
+                    multiplier = 2;
+                    break;
+            }
+
+            const dtrEntry = {
+                id: document.getElementById('dtrId').value,
+                empId: document.getElementById('dtrEmployee').value,
+                empName: document.getElementById('dtrEmployeeName').value,
+                date: document.getElementById('dtrDate').value,
+                timeIn: timeIn,
+                timeOut: timeOut,
+                hoursWorked: regularHours,
+                otHours: otHours,
+                dayType: dayType,
+                multiplier: multiplier
+            };
+
+            if (editingDtrId) {
+                const idx = dtrRecords.findIndex(d => d.id === editingDtrId);
+                if (idx >= 0) dtrRecords[idx] = dtrEntry;
+            } else {
+                dtrRecords.push(dtrEntry);
+            }
+
+            saveDTR();
+            renderDTR();
+            closeDTRModal();
+            alert('DTR entry saved successfully!');
+        });
+
+        function editDTR(dtrId) {
+            const dtr = dtrRecords.find(d => d.id === dtrId);
+            if (!dtr) return;
+
+            editingDtrId = dtrId;
+            document.getElementById('dtrModalTitle').textContent = 'Edit DTR Entry';
+            document.getElementById('dtrId').value = dtr.id;
+            document.getElementById('dtrEmployee').value = dtr.empId;
+            document.getElementById('dtrEmployeeName').value = dtr.empName;
+            document.getElementById('dtrDate').value = dtr.date;
+            document.getElementById('dtrTimeIn').value = dtr.timeIn;
+            document.getElementById('dtrTimeOut').value = dtr.timeOut;
+            document.getElementById('dtrDayType').value = dtr.dayType;
+            
+            calculateHours();
+            
+            document.getElementById('dtrModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function deleteDTR(dtrId) {
+            if (!confirm('Are you sure you want to delete this DTR entry?')) return;
+
+            const idx = dtrRecords.findIndex(d => d.id === dtrId);
+            if (idx >= 0) {
+                dtrRecords.splice(idx, 1);
+                saveDTR();
+                renderDTR();
+                alert('DTR entry deleted successfully!');
+            }
+        }
+
+        // ========== PAYROLL MANAGEMENT ==========
+        function populatePayrollFilters() {
+            const empSelect = document.getElementById('payrollEmployeeSelect');
+            empSelect.innerHTML = '<option value="">All Employees</option>';
+
+            employees.forEach(emp => {
+                empSelect.innerHTML += `<option value="${emp.id}">${emp.id} - ${emp.name}</option>`;
+            });
+
+            const today = new Date();
+            document.getElementById('payrollMonth').value = today.toISOString().slice(0, 7);
+            document.getElementById('periodType').value = 'monthly';
+        }
+
+        function updatePeriodFilter() {
+            const periodType = document.getElementById('periodType').value;
+            const monthlyFilter = document.getElementById('monthlyFilter');
+            const weeklyFilter = document.getElementById('weeklyFilter');
+            
+            if (periodType === 'monthly') {
+                monthlyFilter.style.display = 'block';
+                weeklyFilter.style.display = 'none';
+            } else {
+                monthlyFilter.style.display = 'none';
+                weeklyFilter.style.display = 'block';
+                generateWeekOptions();
+            }
+            generatePayroll();
+        }
+
+        function generateWeekOptions() {
+            const weekSelect = document.getElementById('payrollWeek');
+            weekSelect.innerHTML = '<option value="">Select Week</option>';
+            
+            const currentYear = new Date().getFullYear();
+            const startDate = new Date(currentYear, 0, 1);
+            
+            while (startDate.getDay() !== 1) {
+                startDate.setDate(startDate.getDate() + 1);
+            }
+            
+            let weekNumber = 1;
+            let currentDate = new Date(startDate);
+            
+            while (currentDate.getFullYear() === currentYear) {
+                const weekStart = new Date(currentDate);
+                const weekEnd = new Date(currentDate);
+                weekEnd.setDate(weekEnd.getDate() + 6);
+                
+                const optionText = `Week ${weekNumber}: ${formatDate(weekStart.toISOString().split('T')[0])} - ${formatDate(weekEnd.toISOString().split('T')[0])}`;
+                const optionValue = `${weekStart.toISOString().split('T')[0]}_${weekEnd.toISOString().split('T')[0]}`;
+                
+                weekSelect.innerHTML += `<option value="${optionValue}">${optionText}</option>`;
+                
+                currentDate.setDate(currentDate.getDate() + 7);
+                weekNumber++;
+                
+                if (weekNumber > 52) break;
+            }
+        }
+
+        function generatePayroll() {
+            const tbody = document.querySelector('#payrollTable tbody');
+            tbody.innerHTML = '';
+
+            const periodType = document.getElementById('periodType').value;
+            const selectedEmp = document.getElementById('payrollEmployeeSelect').value;
+            
+            let startDate, endDate, periodLabel;
+            
+            if (periodType === 'monthly') {
+                const selectedMonth = document.getElementById('payrollMonth').value;
+                if (!selectedMonth) {
+                    tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px; color: #94a3b8;">Please select a period</td></tr>';
+                    return;
+                }
+                startDate = selectedMonth + '-01';
+                const date = new Date(selectedMonth + '-01');
+                endDate = new Date(date.getFullYear(), date.getMonth() + 1, 0).toISOString().split('T')[0];
+                periodLabel = formatMonthYear(selectedMonth);
+            } else {
+                const selectedWeek = document.getElementById('payrollWeek').value;
+                if (!selectedWeek) {
+                    tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px; color: #94a3b8;">Please select a week</td></tr>';
+                    return;
+                }
+                const dates = selectedWeek.split('_');
+                startDate = dates[0];
+                endDate = dates[1];
+                periodLabel = `${formatDate(startDate)} - ${formatDate(endDate)}`;
+            }
+
+            let employeesToProcess = selectedEmp ? employees.filter(e => e.id === selectedEmp) : employees;
+
+            if (employeesToProcess.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="10" style="text-align: center; padding: 40px; color: #94a3b8;">No employees found</td></tr>';
+                return;
+            }
+
+            employeesToProcess.forEach(emp => {
+                const empDTR = dtrRecords.filter(d => {
+                    return d.empId === emp.id && d.date >= startDate && d.date <= endDate;
+                });
+
+                let regularDays = 0;
+                let totalRegularHours = 0;
+                let totalOTHours = 0;
+
+                empDTR.forEach(dtr => {
+                    regularDays++;
+                    const multiplier = dtr.multiplier || 1;
+                    totalRegularHours += dtr.hoursWorked * multiplier;
+                    totalOTHours += dtr.otHours * multiplier;
+                });
+
+                const dailyRate = emp.wage;
+                const hourlyRate = dailyRate / 8;
+                const regularPay = (totalRegularHours / 8) * dailyRate;
+                const otPay = totalOTHours * hourlyRate * 1.25;
+                const grossPay = regularPay + otPay;
+                const totalDeductions = emp.sssAmount + emp.philHealthAmount + emp.pagibigAmount + emp.otherAmount;
+                const netPay = grossPay - totalDeductions;
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${emp.id}</td>
+                    <td>${escapeHtml(emp.name)}</td>
+                    <td><span class="position-badge">${emp.position}</span></td>
+                    <td>${regularDays}</td>
+                    <td>${totalRegularHours.toFixed(2)}</td>
+                    <td>${totalOTHours.toFixed(2)}</td>
+                    <td>₱${grossPay.toFixed(2)}</td>
+                    <td>₱${totalDeductions.toFixed(2)}</td>
+                    <td style="font-weight: bold; color: #10b981;">₱${netPay.toFixed(2)}</td>
+                    <td>
+                        <button class="action-btn view-btn" onclick="viewPayslip('${emp.id}', '${startDate}', '${endDate}', '${periodLabel}')">📄 Payslip</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function viewPayslip(empId, startDate, endDate, periodLabel) {
+            const emp = employees.find(e => e.id === empId);
+            if (!emp) return;
+
+            const empDTR = dtrRecords.filter(d => {
+                return d.empId === empId && d.date >= startDate && d.date <= endDate;
+            });
+
+            let regularDays = 0;
+            let totalRegularHours = 0;
+            let totalOTHours = 0;
+
+            empDTR.forEach(dtr => {
+                regularDays++;
+                const multiplier = dtr.multiplier || 1;
+                totalRegularHours += dtr.hoursWorked * multiplier;
+                totalOTHours += dtr.otHours * multiplier;
+            });
+
+            const dailyRate = emp.wage;
+            const hourlyRate = dailyRate / 8;
+            const regularPay = (totalRegularHours / 8) * dailyRate;
+            const otPay = totalOTHours * hourlyRate * 1.25;
+            const grossPay = regularPay + otPay;
+            const totalDeductions = emp.sssAmount + emp.philHealthAmount + emp.pagibigAmount + emp.otherAmount;
+            const netPay = grossPay - totalDeductions;
+
+            const payslipContent = `
+                <div class="payslip-container">
+                    <table class="payslip-header-table">
+                        <tr>
+                            <td class="logo-section" rowspan="2">
+                                <div class="company-logo">LOGO HERE</div>
+                            </td>
+                            <td class="company-section" colspan="2">
+                                <h2 class="company-name">COMPANY HERE</h2>
+                                <p class="company-address">COMPANY ADDRESS HERE</p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2" class="payslip-title">
+                                Payslip for ${periodLabel}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="payslip-info-table">
+                        <tr>
+                            <td class="info-label">Name:</td>
+                            <td class="info-value">${escapeHtml(emp.name).toUpperCase()}</td>
+                            <td class="info-label">Basic Rate</td>
+                            <td class="info-value">${dailyRate.toFixed(2)}</td>
+                        </tr>
+                        <tr>
+                            <td class="info-label">Position:</td>
+                            <td class="info-value">${escapeHtml(emp.position).toUpperCase()}</td>
+                            <td class="info-label">Paid Days</td>
+                            <td class="info-value">${regularDays}</td>
+                        </tr>
+                    </table>
+
+                    <table class="payslip-main-table">
+                        <tr>
+                            <th class="section-header">EARNINGS</th>
+                            <th class="section-header">DEDUCTIONS</th>
+                        </tr>
+                        <tr>
+                            <td class="earnings-column">
+                                <table class="inner-table">
+                                    <tr>
+                                        <td class="item-label">Basic Pay</td>
+                                        <td class="item-value">${regularPay.toFixed(2)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-label">Overtime</td>
+                                        <td class="item-value">${otPay.toFixed(2)}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-label">Allowance</td>
+                                        <td class="item-value">0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-spacer" colspan="2">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-label">Other Earnings</td>
+                                        <td class="item-value">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-label">Allowance</td>
+                                        <td class="item-value">0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-label">Incentives</td>
+                                        <td class="item-value">0.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-label total-label">Total Pay</td>
+                                        <td class="item-value total-value">${grossPay.toFixed(2)}</td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td class="deductions-column">
+                                <table class="inner-table">
+                                    ${emp.sssAmount > 0 ? `
+                                    <tr>
+                                        <td class="item-label">SSS</td>
+                                        <td class="item-value">${emp.sssAmount.toFixed(2)}</td>
+                                    </tr>` : ''}
+                                    ${emp.pagibigAmount > 0 ? `
+                                    <tr>
+                                        <td class="item-label">PAGIBIG</td>
+                                        <td class="item-value">${emp.pagibigAmount.toFixed(2)}</td>
+                                    </tr>` : ''}
+                                    ${emp.philHealthAmount > 0 ? `
+                                    <tr>
+                                        <td class="item-label">PHILHEALTH</td>
+                                        <td class="item-value">${emp.philHealthAmount.toFixed(2)}</td>
+                                    </tr>` : ''}
+                                    ${emp.otherAmount > 0 ? `
+                                    <tr>
+                                        <td class="item-label">${escapeHtml(emp.otherInsurance || 'OTHER').toUpperCase()}</td>
+                                        <td class="item-value">${emp.otherAmount.toFixed(2)}</td>
+                                    </tr>` : ''}
+                                    <tr>
+                                        <td class="item-spacer" colspan="2">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-spacer" colspan="2">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-spacer" colspan="2">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-spacer" colspan="2">&nbsp;</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="item-label total-label">Total Deductions</td>
+                                        <td class="item-value total-value">${totalDeductions.toFixed(2)}</td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <table class="payslip-total-table">
+                        <tr>
+                            <td class="total-annual-label">NET PAY</td>
+                            <td class="total-annual-value">₱ ${netPay.toFixed(2)}</td>
+                        </tr>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('payslipContent').innerHTML = payslipContent;
+            document.getElementById('payslipModal').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePayslipModal() {
+            document.getElementById('payslipModal').classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function printPayslip() {
+            window.print();
+        }
+
+        function printWeeklyPayslips() {
+            const periodType = document.getElementById('periodType').value;
+            const selectedEmp = document.getElementById('payrollEmployeeSelect').value;
+            
+            let startDate, endDate, periodLabel;
+            
+            if (periodType === 'monthly') {
+                const selectedMonth = document.getElementById('payrollMonth').value;
+                if (!selectedMonth) {
+                    alert('Please select a month first');
+                    return;
+                }
+                startDate = selectedMonth + '-01';
+                const date = new Date(selectedMonth + '-01');
+                endDate = new Date(date.getFullYear(), date.getMonth() + 1, 0).toISOString().split('T')[0];
+                periodLabel = formatMonthYear(selectedMonth);
+            } else {
+                const selectedWeek = document.getElementById('payrollWeek').value;
+                if (!selectedWeek) {
+                    alert('Please select a week first');
+                    return;
+                }
+                const dates = selectedWeek.split('_');
+                startDate = dates[0];
+                endDate = dates[1];
+                periodLabel = `${formatDate(startDate)} - ${formatDate(endDate)}`;
+            }
+
+            let employeesToPrint = selectedEmp ? employees.filter(e => e.id === selectedEmp) : employees;
+
+            if (employeesToPrint.length === 0) {
+                alert('No employees to print');
+                return;
+            }
+
+            const printWindow = window.open('', '', 'height=700,width=900');
+            
+            let htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Weekly Payslips - ${periodLabel}</title>
+                    <style>
+                        @page { size: legal portrait; margin: 0.5cm; }
+                        @media print { 
+                            body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                            .page-break { page-break-after: always; }
+                        }
+                        * { margin: 0; padding: 0; box-sizing: border-box; }
+                        body { font-family: Arial, sans-serif; background: white; }
+                        
+                        .payslip-grid { 
+                            display: grid; 
+                            grid-template-columns: 1fr 1fr; 
+                            gap: 8px; 
+                            padding: 8px;
+                        }
+                        
+                        .payslip-item { 
+                            border: 2px solid #000; 
+                            padding: 6px;
+                            height: 505px;
+                            overflow: hidden;
+                        }
+                        
+                        .payslip-header { 
+                            text-align: center; 
+                            border-bottom: 2px solid #000; 
+                            padding-bottom: 4px; 
+                            margin-bottom: 6px; 
+                        }
+                        
+                        .company-name { 
+                            font-size: 14px; 
+                            font-weight: bold; 
+                            color: #4472C4; 
+                            margin-bottom: 2px;
+                        }
+                        
+                        .payslip-period { 
+                            font-size: 9px; 
+                            font-weight: bold; 
+                            margin-top: 2px;
+                        }
+                        
+                        .emp-info { 
+                            display: grid; 
+                            grid-template-columns: 1fr 1fr; 
+                            gap: 2px; 
+                            margin-bottom: 6px; 
+                            font-size: 8px;
+                            border-bottom: 1px solid #000;
+                            padding-bottom: 4px;
+                        }
+                        
+                        .info-row { 
+                            display: flex; 
+                            justify-content: space-between; 
+                        }
+                        
+                        .info-label { 
+                            font-weight: 600; 
+                            color: #333;
+                        }
+                        
+                        .earnings-deductions { 
+                            display: grid; 
+                            grid-template-columns: 1fr 1fr; 
+                            gap: 6px;
+                            font-size: 8px;
+                        }
+                        
+                        .section-title { 
+                            background: #f8f9fa; 
+                            padding: 2px 4px; 
+                            font-weight: bold; 
+                            border: 1px solid #000; 
+                            text-align: center;
+                            font-size: 9px;
+                        }
+                        
+                        .item-row { 
+                            display: flex; 
+                            justify-content: space-between; 
+                            padding: 2px 4px; 
+                            border-bottom: 1px solid #e0e0e0;
+                        }
+                        
+                        .total-row { 
+                            background: #B4C7E7; 
+                            font-weight: bold; 
+                            padding: 2px 4px;
+                            border: 1px solid #000;
+                            margin-top: 2px;
+                        }
+                        
+                        .net-pay { 
+                            background: #4472C4; 
+                            color: white; 
+                            text-align: center; 
+                            padding: 4px; 
+                            margin-top: 6px; 
+                            font-weight: bold;
+                            font-size: 10px;
+                        }
+                    </style>
+                </head>
+                <body>
+            `;
+
+            employeesToPrint.forEach((emp, index) => {
+                if (index % 6 === 0 && index !== 0) {
+                    htmlContent += '</div><div class="page-break"></div><div class="payslip-grid">';
+                }
+                
+                if (index % 6 === 0) {
+                    htmlContent += '<div class="payslip-grid">';
+                }
+
+                const empDTR = dtrRecords.filter(d => {
+                    return d.empId === emp.id && d.date >= startDate && d.date <= endDate;
+                });
+
+                let regularDays = 0;
+                let totalRegularHours = 0;
+                let totalOTHours = 0;
+
+                empDTR.forEach(dtr => {
+                    regularDays++;
+                    const multiplier = dtr.multiplier || 1;
+                    totalRegularHours += dtr.hoursWorked * multiplier;
+                    totalOTHours += dtr.otHours * multiplier;
+                });
+
+                const dailyRate = emp.wage;
+                const hourlyRate = dailyRate / 8;
+                const regularPay = (totalRegularHours / 8) * dailyRate;
+                const otPay = totalOTHours * hourlyRate * 1.25;
+                const grossPay = regularPay + otPay;
+                const totalDeductions = emp.sssAmount + emp.philHealthAmount + emp.pagibigAmount + emp.otherAmount;
+                const netPay = grossPay - totalDeductions;
+
+                htmlContent += `
+                    <div class="payslip-item">
+                        <div class="payslip-header">
+                            <div class="company-name">COMPANY HERE</div>
+                            <div style="font-size: 7px;">COMPANY ADDRESS HERE</div>
+                            <div class="payslip-period">Payslip for ${periodLabel}</div>
+                        </div>
+                        
+                        <div class="emp-info">
+                            <div class="info-row">
+                                <span class="info-label">Name:</span>
+                                <span>${escapeHtml(emp.name).toUpperCase()}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Rate:</span>
+                                <span>${dailyRate.toFixed(2)}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Position:</span>
+                                <span>${escapeHtml(emp.position).toUpperCase()}</span>
+                            </div>
+                            <div class="info-row">
+                                <span class="info-label">Days:</span>
+                                <span>${regularDays}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="earnings-deductions">
+                            <div>
+                                <div class="section-title">EARNINGS</div>
+                                <div class="item-row">
+                                    <span>Basic Pay</span>
+                                    <span>${regularPay.toFixed(2)}</span>
+                                </div>
+                                <div class="item-row">
+                                    <span>Overtime</span>
+                                    <span>${otPay.toFixed(2)}</span>
+                                </div>
+                                <div class="item-row">
+                                    <span>Allowance</span>
+                                    <span>0.00</span>
+                                </div>
+                                <div class="total-row item-row">
+                                    <span>Total Pay</span>
+                                    <span>${grossPay.toFixed(2)}</span>
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <div class="section-title">DEDUCTIONS</div>
+                                ${emp.sssAmount > 0 ? `<div class="item-row"><span>SSS</span><span>${emp.sssAmount.toFixed(2)}</span></div>` : ''}
+                                ${emp.pagibigAmount > 0 ? `<div class="item-row"><span>PAGIBIG</span><span>${emp.pagibigAmount.toFixed(2)}</span></div>` : ''}
+                                ${emp.philHealthAmount > 0 ? `<div class="item-row"><span>PHILHEALTH</span><span>${emp.philHealthAmount.toFixed(2)}</span></div>` : ''}
+                                ${emp.otherAmount > 0 ? `<div class="item-row"><span>${escapeHtml(emp.otherInsurance || 'OTHER').toUpperCase()}</span><span>${emp.otherAmount.toFixed(2)}</span></div>` : ''}
+                                <div class="total-row item-row">
+                                    <span>Total Deductions</span>
+                                    <span>${totalDeductions.toFixed(2)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="net-pay">
+                            NET PAY: ₱${netPay.toFixed(2)}
+                        </div>
+                    </div>
+                `;
+
+                if ((index + 1) % 6 === 0 || index === employeesToPrint.length - 1) {
+                    htmlContent += '</div>';
+                }
+            });
+
+            htmlContent += `
+                </body>
+                </html>
+            `;
+
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        }
+
+        function printPayrollSummary() {
+            const periodType = document.getElementById('periodType').value;
+            const selectedEmp = document.getElementById('payrollEmployeeSelect').value;
+            
+            let startDate, endDate, periodLabel;
+            
+            if (periodType === 'monthly') {
+                const selectedMonth = document.getElementById('payrollMonth').value;
+                if (!selectedMonth) {
+                    alert('Please select a month first');
+                    return;
+                }
+                startDate = selectedMonth + '-01';
+                const date = new Date(selectedMonth + '-01');
+                endDate = new Date(date.getFullYear(), date.getMonth() + 1, 0).toISOString().split('T')[0];
+                periodLabel = formatMonthYear(selectedMonth);
+            } else {
+                const selectedWeek = document.getElementById('payrollWeek').value;
+                if (!selectedWeek) {
+                    alert('Please select a week first');
+                    return;
+                }
+                const dates = selectedWeek.split('_');
+                startDate = dates[0];
+                endDate = dates[1];
+                periodLabel = `${formatDate(startDate)} - ${formatDate(endDate)}`;
+            }
+
+            let employeesToPrint = selectedEmp ? employees.filter(e => e.id === selectedEmp) : employees;
+
+            if (employeesToPrint.length === 0) {
+                alert('No employees to print');
+                return;
+            }
+
+            // Calculate totals
+            let grandTotalGross = 0;
+            let grandTotalDeductions = 0;
+            let grandTotalNet = 0;
+
+            const printWindow = window.open('', '', 'height=700,width=900');
+            
+            let htmlContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Payroll Summary - ${periodLabel}</title>
+                    <style>
+                        @page { size: legal landscape; margin: 1cm; }
+                        @media print { 
+                            body { margin: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                        }
+                        * { margin: 0; padding: 0; box-sizing: border-box; }
+                        body { 
+                            font-family: Arial, sans-serif; 
+                            background: white;
+                            padding: 20px;
+                        }
+                        
+                        .header {
+                            text-align: center;
+                            margin-bottom: 20px;
+                            border-bottom: 3px solid #4472C4;
+                            padding-bottom: 15px;
+                        }
+                        
+                        .company-name {
+                            font-size: 24px;
+                            font-weight: bold;
+                            color: #4472C4;
+                            margin-bottom: 5px;
+                        }
+                        
+                        .report-title {
+                            font-size: 18px;
+                            font-weight: bold;
+                            margin: 10px 0;
+                        }
+                        
+                        .period-label {
+                            font-size: 14px;
+                            color: #666;
+                            margin-bottom: 5px;
+                        }
+                        
+                        .print-date {
+                            font-size: 12px;
+                            color: #999;
+                        }
+                        
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-top: 20px;
+                        }
+                        
+                        th {
+                            background: #4472C4;
+                            color: white;
+                            padding: 12px 8px;
+                            text-align: left;
+                            font-size: 12px;
+                            border: 1px solid #000;
+                        }
+                        
+                        td {
+                            padding: 10px 8px;
+                            border: 1px solid #ddd;
+                            font-size: 11px;
+                        }
+                        
+                        tr:nth-child(even) {
+                            background: #f8f9fa;
+                        }
+                        
+                        .text-right {
+                            text-align: right;
+                        }
+                        
+                        .text-center {
+                            text-align: center;
+                        }
+                        
+                        .total-row {
+                            background: #B4C7E7 !important;
+                            font-weight: bold;
+                            font-size: 12px;
+                        }
+                        
+                        .grand-total-row {
+                            background: #4472C4 !important;
+                            color: white !important;
+                            font-weight: bold;
+                            font-size: 13px;
+                        }
+                        
+                        .footer {
+                            margin-top: 30px;
+                            padding-top: 20px;
+                            border-top: 2px solid #ddd;
+                            display: grid;
+                            grid-template-columns: 1fr 1fr 1fr;
+                            gap: 40px;
+                        }
+                        
+                        .signature-section {
+                            text-align: center;
+                        }
+                        
+                        .signature-line {
+                            border-top: 2px solid #000;
+                            margin-top: 50px;
+                            padding-top: 5px;
+                            font-weight: bold;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <div class="company-name">COMPANY HERE</div>
+                        <div style="font-size: 12px; color: #666;">COMPANY ADDRESS HERE</div>
+                        <div class="report-title">PAYROLL SUMMARY REPORT</div>
+                        <div class="period-label">For the Period: ${periodLabel}</div>
+                        <div class="print-date">Printed: ${new Date().toLocaleString()}</div>
+                    </div>
+                    
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Emp ID</th>
+                                <th>Employee Name</th>
+                                <th>Position</th>
+                                <th class="text-center">Days</th>
+                                <th class="text-right">Regular Hrs</th>
+                                <th class="text-right">OT Hrs</th>
+                                <th class="text-right">Gross Pay</th>
+                                <th class="text-right">SSS</th>
+                                <th class="text-right">PhilHealth</th>
+                                <th class="text-right">Pag-IBIG</th>
+                                <th class="text-right">Others</th>
+                                <th class="text-right">Total Ded.</th>
+                                <th class="text-right">Net Pay</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            employeesToPrint.forEach(emp => {
+                const empDTR = dtrRecords.filter(d => {
+                    return d.empId === emp.id && d.date >= startDate && d.date <= endDate;
+                });
+
+                let regularDays = 0;
+                let totalRegularHours = 0;
+                let totalOTHours = 0;
+
+                empDTR.forEach(dtr => {
+                    regularDays++;
+                    const multiplier = dtr.multiplier || 1;
+                    totalRegularHours += dtr.hoursWorked * multiplier;
+                    totalOTHours += dtr.otHours * multiplier;
+                });
+
+                const dailyRate = emp.wage;
+                const hourlyRate = dailyRate / 8;
+                const regularPay = (totalRegularHours / 8) * dailyRate;
+                const otPay = totalOTHours * hourlyRate * 1.25;
+                const grossPay = regularPay + otPay;
+                const totalDeductions = emp.sssAmount + emp.philHealthAmount + emp.pagibigAmount + emp.otherAmount;
+                const netPay = grossPay - totalDeductions;
+
+                grandTotalGross += grossPay;
+                grandTotalDeductions += totalDeductions;
+                grandTotalNet += netPay;
+
+                htmlContent += `
+                    <tr>
+                        <td>${emp.id}</td>
+                        <td>${escapeHtml(emp.name)}</td>
+                        <td>${escapeHtml(emp.position)}</td>
+                        <td class="text-center">${regularDays}</td>
+                        <td class="text-right">${totalRegularHours.toFixed(2)}</td>
+                        <td class="text-right">${totalOTHours.toFixed(2)}</td>
+                        <td class="text-right">₱${grossPay.toFixed(2)}</td>
+                        <td class="text-right">₱${emp.sssAmount.toFixed(2)}</td>
+                        <td class="text-right">₱${emp.philHealthAmount.toFixed(2)}</td>
+                        <td class="text-right">₱${emp.pagibigAmount.toFixed(2)}</td>
+                        <td class="text-right">₱${emp.otherAmount.toFixed(2)}</td>
+                        <td class="text-right">₱${totalDeductions.toFixed(2)}</td>
+                        <td class="text-right" style="font-weight: bold;">₱${netPay.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            htmlContent += `
+                        <tr class="grand-total-row">
+                            <td colspan="6" style="text-align: right; padding-right: 20px;">GRAND TOTAL:</td>
+                            <td class="text-right">₱${grandTotalGross.toFixed(2)}</td>
+                            <td colspan="4"></td>
+                            <td class="text-right">₱${grandTotalDeductions.toFixed(2)}</td>
+                            <td class="text-right">₱${grandTotalNet.toFixed(2)}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="footer">
+                    <div class="signature-section">
+                        <div class="signature-line">Prepared By</div>
+                        <div style="font-size: 10px; margin-top: 5px;">Payroll Officer</div>
+                    </div>
+                    <div class="signature-section">
+                        <div class="signature-line">Checked By</div>
+                        <div style="font-size: 10px; margin-top: 5px;">Finance Manager</div>
+                    </div>
+                    <div class="signature-section">
+                        <div class="signature-line">Approved By</div>
+                        <div style="font-size: 10px; margin-top: 5px;">General Manager</div>
+                    </div>
+                </div>
+            </body>
+            </html>
+        `;
+
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+        printWindow.focus();
+        setTimeout(() => {
+            printWindow.print();
+        }, 500);
+    }
+
+        // ========== UTILITY FUNCTIONS ==========
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text ? text.replace(/[&<>"']/g, m => map[m]) : '';
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T00:00:00');
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return `${months[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+        }
+
+        function formatMonthYear(monthStr) {
+            if (!monthStr) return '';
+            const d = new Date(monthStr + '-01');
+            const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            return `${months[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            loadData();
+            renderEmployees();
+        };
+    </script>
+</body>
+</html>

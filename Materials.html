@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Materials - Inventory Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+
+  <div class="sidebar" id="sidebar">
+    <div class="logo">📦 Inventory</div>
+    <a href="Dashboard.html" class="nav-button">🏠 Home</a>
+    <a href="Materials.html" class="nav-button active">📦 Materials</a>
+    <a href="ShippedMaterials.html" class="nav-button">🚚 Shipped Materials</a>
+    <a href="Site.html" class="nav-button">🏗️ Site</a>
+    <a href="Employee.html" class="nav-button">👥 Employee</a>
+    <a href="Settings.html" class="nav-button">⚙️ Settings</a>
+  </div>
+
+  <div class="main-content">
+    <div class="top-header">
+      <h1>INVENTORY MANAGEMENT SYSTEM - MATERIALS</h1>
+      <div class="header-actions">
+        <button class="export-btn" onclick="exportToCSV()">📊 Export CSV</button>
+        <button class="export-btn" onclick="exportToExcel()">📥 Export XLSX</button>
+        <label class="export-btn" style="cursor:pointer;">
+          📤 Import XLSX
+          <input id="importExcel" type="file" accept=".xlsx,.xls" style="display:none" onchange="importFromExcel(event)" />
+        </label>
+        <button class="print-btn" onclick="printTable()">🖨️ Print</button>
+        <button class="add-item-btn" onclick="openModal()">➕ Add New Item</button>
+      </div>
+    </div>
+
+    <div class="filter-section">
+      <div class="filter-group">
+        <label>Search Item:</label>
+        <input type="text" id="searchItem" placeholder="Enter item name..." />
+      </div>
+      <div class="filter-group">
+        <label>Category:</label>
+        <select id="categoryFilter">
+          <option value="">All Categories</option>
+          <option value="Innovative Materials">Innovative Materials</option>
+          <option value="Consumable">Consumable</option>
+          <option value="Equipment">Equipment</option>
+          <option value="Raw Materials">Raw Materials</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Location:</label>
+        <select id="locationFilter">
+          <option value="">All Locations</option>
+          <option value="Warehouse A">Warehouse A</option>
+          <option value="Warehouse B">Warehouse B</option>
+          <option value="Site 1">Site 1</option>
+          <option value="Site 2">Site 2</option>
+        </select>
+      </div>
+      <button class="search-btn" onclick="filterTable()">🔍 Search</button>
+    </div>
+
+    <div class="table-container">
+      <table id="materialsTable">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Item ID</th>
+            <th>Item</th>
+            <th>QTY</th>
+            <th>Unit</th>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Location</th>
+            <th>Photo</th>
+            <th>Remarks</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- rows inserted dynamically -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal" id="addItemModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add New Material</h2>
+        <button class="close-btn" onclick="closeModal()">×</button>
+      </div>
+
+      <form id="addItemForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Item ID</label>
+            <input type="text" id="itemId" readonly />
+          </div>
+          <div class="form-group">
+            <label>Item Name *</label>
+            <input type="text" id="itemName" required placeholder="Enter item name" />
+          </div>
+          <div class="form-group">
+            <label>Quantity *</label>
+            <input type="number" id="quantity" required min="1" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>Unit *</label>
+            <select id="unit" required>
+              <option value="">Select unit</option>
+              <option value="pcs">Pieces (pcs)</option>
+              <option value="bags">Bags</option>
+              <option value="boxes">Boxes</option>
+              <option value="kg">Kilograms (kg)</option>
+              <option value="m">Meters (m)</option>
+              <option value="liters">Liters</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date *</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="form-group">
+            <label>Category *</label>
+            <select id="category" required>
+              <option value="">Select category</option>
+              <option value="Innovative Materials">Innovative Materials</option>
+              <option value="Consumable">Consumable</option>
+              <option value="Equipment">Equipment</option>
+              <option value="Raw Materials">Raw Materials</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Location *</label>
+            <select id="location" required>
+              <option value="">Select location</option>
+              <option value="Warehouse A">Warehouse A</option>
+              <option value="Warehouse B">Warehouse B</option>
+              <option value="Site 1">Site 1</option>
+              <option value="Site 2">Site 2</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <input type="text" id="description" placeholder="Optional description" />
+          </div>
+        </div>
+
+        <div class="form-group-full">
+          <label>Upload Photo</label>
+          <div class="image-upload-section">
+            <div class="image-preview-container">
+              <div class="image-preview" id="imagePreview">
+                <div class="image-preview-placeholder">
+                  <i>📷</i>
+                  <p>No image selected</p>
+                </div>
+              </div>
+            </div>
+            <div class="upload-controls">
+              <div class="file-input-wrapper">
+                <label for="photoUpload" class="browse-btn">📁 Browse Image</label>
+                <input type="file" id="photoUpload" accept="image/*" style="display:none" onchange="handleImageUpload(event)" />
+                <p class="file-name" id="fileName">No file chosen</p>
+              </div>
+              <p style="color: #94a3b8; font-size: 13px; margin-top: 10px;">
+                Supported formats: JPG, PNG, GIF (Max 5MB)
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn-submit">💾 Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ship Item Modal -->
+  <div class="modal" id="shipItemModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>🚚 Ship Material</h2>
+        <button class="close-btn" onclick="closeShipModal()">×</button>
+      </div>
+
+      <form id="shipItemForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Shipped ID</label>
+            <input type="text" id="shippedId" readonly />
+          </div>
+          <div class="form-group">
+            <label>Item ID</label>
+            <input type="text" id="shipItemId" readonly />
+          </div>
+          <div class="form-group">
+            <label>Item Name</label>
+            <input type="text" id="shipItemName" readonly />
+          </div>
+          <div class="form-group">
+            <label>Available Quantity</label>
+            <input type="text" id="shipAvailableQty" readonly />
+          </div>
+          <div class="form-group">
+            <label>Quantity to Ship *</label>
+            <input type="number" id="shipQuantity" required min="1" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label>Unit</label>
+            <input type="text" id="shipUnit" readonly />
+          </div>
+          <div class="form-group">
+            <label>Ship to Location *</label>
+            <select id="shipLocation" required>
+              <option value="">Select destination</option>
+              <option value="Site 1">Site 1</option>
+              <option value="Site 2">Site 2</option>
+              <option value="Site 3">Site 3</option>
+              <option value="Customer A">Customer A</option>
+              <option value="Customer B">Customer B</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Date Shipped *</label>
+            <input type="date" id="dateShipped" required />
+          </div>
+          <div class="form-group">
+            <label>Received By *</label>
+            <input type="text" id="receivedBy" required placeholder="Enter receiver name" />
+          </div>
+          <div class="form-group">
+            <label>Remarks</label>
+            <input type="text" id="shipRemarks" placeholder="Optional remarks" />
+          </div>
+        </div>
+
+        <div class="form-group-full">
+          <label>Item Photo</label>
+          <div class="image-upload-section">
+            <div class="image-preview-container">
+              <div class="image-preview" id="shipImagePreview">
+                <div class="image-preview-placeholder">
+                  <i>📷</i>
+                  <p>No image</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn-cancel" onclick="closeShipModal()">Cancel</button>
+          <button type="submit" class="btn-submit">🚚 Ship Now</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal" id="deleteModal">
+    <div class="modal-content" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2>Confirm Delete</h2>
+        <button class="close-btn" onclick="closeDeleteModal()">×</button>
+      </div>
+      <div style="padding: 20px 0;">
+        <p style="font-size: 16px; color: #e2e8f0; margin-bottom: 10px;">Are you sure you want to delete this item?</p>
+        <p style="font-size: 14px; color: #94a3b8;" id="deleteItemInfo"></p>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+        <button type="button" class="btn-submit" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);" onclick="confirmDelete()">🗑️ Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SheetJS for Excel import/export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+  <script>
+    // Storage keys
+    const STORAGE_KEY = 'materialsData_v1';
+    const SHIPPED_STORAGE_KEY = 'shippedData_v1';
+    
+    let items = [];
+    let itemCounter = 1;
+    let editingId = null;
+    let currentPhotoData = null;
+    let deleteItemId = null;
+    let shippingItemId = null;
+    let shippedCounter = 1;
+
+    // helpers
+    function loadFromStorage() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      items = raw ? JSON.parse(raw) : [];
+      
+      // Calculate the next item counter based on existing items
+      const nums = items.map(i => {
+        const m = i.id && i.id.match(/ITM-(\d+)/);
+        return m ? parseInt(m[1], 10) : 0;
+      });
+      itemCounter = nums.length > 0 ? Math.max(...nums) + 1 : 1;
+      
+      // Calculate shipped counter
+      const shippedRaw = localStorage.getItem(SHIPPED_STORAGE_KEY);
+      const shippedItems = shippedRaw ? JSON.parse(shippedRaw) : [];
+      const shippedNums = shippedItems.map(i => {
+        const m = i.shippedId && i.shippedId.match(/SHP-(\d+)/);
+        return m ? parseInt(m[1], 10) : 0;
+      });
+      shippedCounter = shippedNums.length > 0 ? Math.max(...shippedNums) + 1 : 1;
+      
+      console.log('Loaded items:', items.length, 'Next counter:', itemCounter);
+    }
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      console.log('Saved to storage:', items.length, 'items');
+    }
+
+    function saveShippedToStorage(shippedItems) {
+      localStorage.setItem(SHIPPED_STORAGE_KEY, JSON.stringify(shippedItems));
+    }
+
+    function loadShippedFromStorage() {
+      const raw = localStorage.getItem(SHIPPED_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    }
+
+    function padId(n){ 
+      return 'ITM-' + String(n).padStart(4, '0'); 
+    }
+
+    function padShippedId(n) {
+      return 'SHP-' + String(n).padStart(4, '0');
+    }
+
+    function renderTable() {
+      const tbody = document.querySelector('#materialsTable tbody');
+      tbody.innerHTML = '';
+      
+      if (items.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align: center; padding: 40px; color: #94a3b8;">No items found. Click "Add New Item" to get started.</td></tr>';
+        return;
+      }
+      
+      items.forEach((it, idx) => {
+        const tr = document.createElement('tr');
+        tr.dataset.id = it.id;
+        
+        // Highlight low stock items (quantity <= 5) with red background
+        if (it.quantity <= 5) {
+          tr.style.backgroundColor = 'rgba(239, 68, 68, 0.2)';
+          tr.style.borderLeft = '4px solid #ef4444';
+        }
+        
+        tr.innerHTML = `
+          <td>${idx+1}</td>
+          <td>${it.id}</td>
+          <td onclick="openEditItem('${it.id}')" style="cursor: pointer;">${escapeHtml(it.name)}</td>
+          <td onclick="openEditItem('${it.id}')" style="cursor: pointer; ${it.quantity <= 5 ? 'color: #ef4444; font-weight: bold;' : ''}">${it.quantity}</td>
+          <td onclick="openEditItem('${it.id}')" style="cursor: pointer;">${it.unit}</td>
+          <td onclick="openEditItem('${it.id}')" style="cursor: pointer;">${it.date}</td>
+          <td onclick="openEditItem('${it.id}')" style="cursor: pointer;"><span class="status-badge ${categoryClass(it.category)}">${escapeHtml(it.category)}</span></td>
+          <td onclick="openEditItem('${it.id}')" style="cursor: pointer;">${escapeHtml(it.location)}</td>
+          <td class="photo-cell" onclick="openEditItem('${it.id}')" style="cursor: pointer;">${it.photoData ? '<img src="' + it.photoData + '" alt="Photo">' : '<img src="https://via.placeholder.com/80" alt="Photo">'}</td>
+          <td onclick="openEditItem('${it.id}')" style="cursor: pointer;">${escapeHtml(it.description || '')}</td>
+          <td>
+            <button class="action-btn ship-btn" onclick="event.stopPropagation(); openShipModal('${it.id}')" title="Ship" ${it.quantity <= 0 ? 'disabled' : ''}>🚚</button>
+            <button class="action-btn edit-btn" onclick="event.stopPropagation(); openEditItem('${it.id}')" title="Edit">✏️</button>
+            <button class="action-btn delete-btn" onclick="event.stopPropagation(); openDeleteModal('${it.id}')" title="Delete">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function categoryClass(cat){
+      return cat === 'Innovative Materials' ? 'status-innovative' :
+             cat === 'Consumable' ? 'status-consumable' :
+             cat === 'Raw Materials' ? 'status-in-stock' : 'status-low';
+    }
+
+    function escapeHtml(s){ 
+      return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); 
+    }
+
+    // modal logic
+    function generateItemId() {
+      const newId = padId(itemCounter);
+      itemCounter++;
+      console.log('Generated Item ID:', newId);
+      return newId;
+    }
+
+    function generateShippedId() {
+      const newId = padShippedId(shippedCounter);
+      shippedCounter++;
+      return newId;
+    }
+
+    function setCurrentDateInput() {
+      const d = new Date().toISOString().split('T')[0];
+      document.getElementById('date').value = d;
+    }
+
+    function setCurrentShipDateInput() {
+      const d = new Date().toISOString().split('T')[0];
+      document.getElementById('dateShipped').value = d;
+    }
+
+    function openModal() {
+      editingId = null;
+      document.getElementById('modalTitle').textContent = 'Add New Material';
+      document.getElementById('addItemForm').reset();
+      
+      const newItemId = generateItemId();
+      document.getElementById('itemId').value = newItemId;
+      console.log('Modal opened with Item ID:', newItemId);
+      
+      document.getElementById('fileName').textContent = 'No file chosen';
+      currentPhotoData = null;
+      document.getElementById('imagePreview').innerHTML = '<div class="image-preview-placeholder"><i>📷</i><p>No image selected</p></div>';
+      setCurrentDateInput();
+      document.getElementById('addItemModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditItem(id) {
+      editingId = id;
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      
+      console.log('Editing item:', it);
+      
+      document.getElementById('modalTitle').textContent = 'Edit Material';
+      document.getElementById('itemId').value = it.id;
+      document.getElementById('itemName').value = it.name;
+      document.getElementById('quantity').value = it.quantity;
+      document.getElementById('unit').value = it.unit;
+      
+      const parts = it.date.split('/');
+      if (parts.length === 3) {
+        document.getElementById('date').value = `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
+      }
+      
+      document.getElementById('category').value = it.category;
+      document.getElementById('location').value = it.location;
+      document.getElementById('description').value = it.description || '';
+      
+      if (it.photoData) {
+        currentPhotoData = it.photoData;
+        document.getElementById('imagePreview').innerHTML = `<img src="${it.photoData}" alt="Preview">`;
+        document.getElementById('fileName').textContent = 'Existing image';
+      } else {
+        currentPhotoData = null;
+        document.getElementById('imagePreview').innerHTML = '<div class="image-preview-placeholder"><i>📷</i><p>No image selected</p></div>';
+        document.getElementById('fileName').textContent = 'No file chosen';
+      }
+      
+      document.getElementById('addItemModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('addItemModal').classList.remove('active');
+      document.getElementById('addItemForm').reset();
+      document.getElementById('imagePreview').innerHTML = '<div class="image-preview-placeholder"><i>📷</i><p>No image selected</p></div>';
+      document.getElementById('fileName').textContent = 'No file chosen';
+      currentPhotoData = null;
+      editingId = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    // Ship Modal functions
+    function openShipModal(id) {
+      shippingItemId = id;
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+
+      if (item.quantity <= 0) {
+        alert('Cannot ship this item. No stock available.');
+        return;
+      }
+
+      document.getElementById('shipItemForm').reset();
+      document.getElementById('shippedId').value = generateShippedId();
+      document.getElementById('shipItemId').value = item.id;
+      document.getElementById('shipItemName').value = item.name;
+      document.getElementById('shipAvailableQty').value = `${item.quantity} ${item.unit}`;
+      document.getElementById('shipUnit').value = item.unit;
+      document.getElementById('shipQuantity').max = item.quantity;
+
+      // Show item photo
+      if (item.photoData) {
+        document.getElementById('shipImagePreview').innerHTML = `<img src="${item.photoData}" alt="Preview">`;
+      } else {
+        document.getElementById('shipImagePreview').innerHTML = '<div class="image-preview-placeholder"><i>📷</i><p>No image</p></div>';
+      }
+
+      setCurrentShipDateInput();
+      document.getElementById('shipItemModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeShipModal() {
+      document.getElementById('shipItemModal').classList.remove('active');
+      document.getElementById('shipItemForm').reset();
+      shippingItemId = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    // Delete modal functions
+    function openDeleteModal(id) {
+      deleteItemId = id;
+      const item = items.find(x => x.id === id);
+      if (!item) return;
+      
+      document.getElementById('deleteItemInfo').textContent = `Item: ${item.name} (${item.id})`;
+      document.getElementById('deleteModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('active');
+      deleteItemId = null;
+      document.body.style.overflow = 'auto';
+    }
+
+    function confirmDelete() {
+      if (!deleteItemId) return;
+      
+      const idx = items.findIndex(x => x.id === deleteItemId);
+      if (idx >= 0) {
+        items.splice(idx, 1);
+        saveToStorage();
+        renderTable();
+        console.log('Deleted item:', deleteItemId);
+      }
+      
+      closeDeleteModal();
+      alert('Item deleted successfully!');
+    }
+
+    // image upload -> base64
+    function handleImageUpload(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      if (f.size > 5 * 1024 * 1024) { 
+        alert('File must be <5MB'); 
+        return; 
+      }
+      document.getElementById('fileName').textContent = f.name;
+      const rdr = new FileReader();
+      rdr.onload = function(evt){
+        currentPhotoData = evt.target.result;
+        document.getElementById('imagePreview').innerHTML = `<img src="${currentPhotoData}" alt="Preview">`;
+      };
+      rdr.readAsDataURL(f);
+    }
+
+    // add or update material
+    document.getElementById('addItemForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+      
+      const itemId = document.getElementById('itemId').value;
+      console.log('Saving item with ID:', itemId);
+      
+      const item = {
+        id: itemId,
+        name: document.getElementById('itemName').value.trim(),
+        quantity: Number(document.getElementById('quantity').value),
+        unit: document.getElementById('unit').value,
+        date: (new Date(document.getElementById('date').value)).toLocaleDateString('en-GB'),
+        category: document.getElementById('category').value,
+        location: document.getElementById('location').value,
+        description: document.getElementById('description').value.trim(),
+        photoData: currentPhotoData || ''
+      };
+      
+      if (editingId) {
+        const idx = items.findIndex(x => x.id === editingId);
+        if (idx >= 0) {
+          items[idx] = item;
+          console.log('Updated item at index:', idx);
+        }
+      } else {
+        items.unshift(item);
+        console.log('Added new item:', item);
+      }
+      
+      saveToStorage();
+      renderTable();
+      closeModal();
+      alert('Item saved successfully!');
+    });
+
+    // ship item form
+    document.getElementById('shipItemForm').addEventListener('submit', function(ev){
+      ev.preventDefault();
+
+      if (!shippingItemId) return;
+
+      const item = items.find(x => x.id === shippingItemId);
+      if (!item) return;
+
+      const shipQty = Number(document.getElementById('shipQuantity').value);
+
+      if (shipQty > item.quantity) {
+        alert(`Cannot ship ${shipQty} ${item.unit}. Only ${item.quantity} ${item.unit} available.`);
+        return;
+      }
+
+      // Create shipped record
+      const shippedItem = {
+        shippedId: document.getElementById('shippedId').value,
+        itemId: item.id,
+        itemName: item.name,
+        quantity: shipQty,
+        unit: item.unit,
+        shippedLocation: document.getElementById('shipLocation').value,
+        dateShipped: (new Date(document.getElementById('dateShipped').value)).toLocaleDateString('en-GB'),
+        receivedBy: document.getElementById('receivedBy').value.trim(),
+        remarks: document.getElementById('shipRemarks').value.trim(),
+        photoData: item.photoData || ''
+      };
+
+      // Deduct quantity from materials
+      item.quantity -= shipQty;
+
+      // Save materials
+      saveToStorage();
+
+      // Save shipped item
+      const shippedItems = loadShippedFromStorage();
+      shippedItems.unshift(shippedItem);
+      saveShippedToStorage(shippedItems);
+
+      renderTable();
+      closeShipModal();
+      alert(`Successfully shipped ${shipQty} ${item.unit} of ${item.name}!`);
+    });
+
+    // filters
+    function filterTable(){
+      const search = document.getElementById('searchItem').value.toLowerCase();
+      const cat = document.getElementById('categoryFilter').value.toLowerCase();
+      const loc = document.getElementById('locationFilter').value.toLowerCase();
+      const rows = document.querySelectorAll('#materialsTable tbody tr');
+      
+      rows.forEach(r => {
+        if (!r.cells[2]) return; // Skip if no cells
+        const name = r.cells[2].textContent.toLowerCase();
+        const category = r.cells[6].textContent.toLowerCase();
+        const location = r.cells[7].textContent.toLowerCase();
+        const ok = (name.includes(search)) && 
+                   (cat === '' || category.includes(cat)) && 
+                   (loc === '' || location.includes(loc));
+        r.style.display = ok ? '' : 'none';
+      });
+    }
+
+    // CSV export
+    function exportToCSV(){
+      const headers = ['No','Item ID','Item','QTY','Unit','Date','Category','Location','Remarks'];
+      const rows = items.map((it, idx) => [
+        idx + 1, it.id, it.name, it.quantity, it.unit, it.date, it.category, it.location, it.description || ''
+      ]);
+      const csv = [headers, ...rows].map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'materials_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); 
+      a.click(); 
+      a.remove();
+    }
+
+    // Excel export using SheetJS
+    function exportToExcel(){
+      const wsData = [
+        ['No','Item ID','Item','QTY','Unit','Date','Category','Location','Remarks']
+      ];
+      items.forEach((it, idx) => {
+        wsData.push([idx + 1, it.id, it.name, it.quantity, it.unit, it.date, it.category, it.location, it.description || '']);
+      });
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(wsData);
+      XLSX.utils.book_append_sheet(wb, ws, 'Materials');
+      XLSX.writeFile(wb, 'materials_' + new Date().toISOString().slice(0, 10) + '.xlsx');
+    }
+
+    // Excel import
+    function importFromExcel(e){
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = function(ev){
+        const data = new Uint8Array(ev.target.result);
+        const wb = XLSX.read(data, {type:'array'});
+        const first = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(first, {defval:''});
+        
+        let importedCount = 0;
+        json.forEach(row => {
+          const id = row['Item ID'] || generateItemId();
+          const obj = {
+            id: String(id),
+            name: row['Item'] || row['Name'] || '',
+            quantity: Number(row['QTY'] || row['Quantity'] || 0),
+            unit: row['Unit'] || '',
+            date: row['Date'] ? (new Date(row['Date']).toLocaleDateString('en-GB')) : new Date().toLocaleDateString('en-GB'),
+            category: row['Category'] || '',
+            location: row['Location'] || '',
+            description: row['Remarks'] || row['Description'] || '',
+            photoData: ''
+          };
+          
+          const idx = items.findIndex(x => x.id === obj.id);
+          if (idx >= 0) {
+            items[idx] = obj;
+          } else {
+            items.unshift(obj);
+          }
+          importedCount++;
+        });
+        
+        saveToStorage();
+        renderTable();
+        alert('Imported ' + importedCount + ' rows successfully!');
+      };
+      reader.readAsArrayBuffer(f);
+      e.target.value = '';
+    }
+
+    // Enhanced print function for materials table
+    function printTable() {
+      const printWindow = window.open('', '', 'height=700,width=1000');
+      
+      // Get current date and time
+      const now = new Date();
+      const printDate = now.toLocaleDateString('en-GB');
+      const printTime = now.toLocaleTimeString('en-GB');
+      
+      // Calculate statistics
+      const totalItems = items.length;
+      const lowStockItems = items.filter(i => i.quantity <= 5).length;
+      const totalQuantity = items.reduce((sum, item) => sum + item.quantity, 0);
+      const categories = [...new Set(items.map(i => i.category))].length;
+      
+      // Build print content
+      let printContent = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Materials Inventory - Print Report</title>
+          <style>
+            @page {
+              size: A4;
+              margin: 1cm;
+            }
+            
+            @media print {
+              body {
+                margin: 0;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+              }
+              
+              .no-print {
+                display: none !important;
+              }
+              
+              .page-break {
+                page-break-after: always;
+              }
+            }
+            
+            * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+            }
+            
+            body {
+              font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+              padding: 20px;
+              color: #1e293b;
+              background: white;
+            }
+            
+            .print-header {
+              text-align: center;
+              margin-bottom: 30px;
+              padding-bottom: 20px;
+              border-bottom: 3px solid #1e293b;
+            }
+            
+            .company-logo {
+              font-size: 48px;
+              margin-bottom: 10px;
+            }
+            
+            .print-header h1 {
+              margin: 0;
+              font-size: 28px;
+              color: #1e293b;
+              font-weight: 700;
+              margin-bottom: 8px;
+            }
+            
+            .print-header h2 {
+              margin: 0;
+              font-size: 20px;
+              color: #10b981;
+              font-weight: 600;
+              margin-bottom: 15px;
+            }
+            
+            .print-info {
+              font-size: 13px;
+              color: #64748b;
+              margin-top: 10px;
+              display: flex;
+              justify-content: center;
+              gap: 30px;
+              flex-wrap: wrap;
+            }
+            
+            .print-info-item {
+              display: flex;
+              align-items: center;
+              gap: 5px;
+            }
+            
+            .print-info-item strong {
+              color: #334155;
+            }
+            
+            .stats-summary {
+              display: grid;
+              grid-template-columns: repeat(4, 1fr);
+              gap: 15px;
+              margin-bottom: 25px;
+              padding: 20px;
+              background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+              border-radius: 12px;
+              border: 2px solid #cbd5e1;
+            }
+            
+            .stat-item {
+              text-align: center;
+              padding: 15px;
+              background: white;
+              border-radius: 8px;
+              box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            }
+            
+            .stat-label {
+              font-size: 11px;
+              color: #64748b;
+              text-transform: uppercase;
+              font-weight: 600;
+              letter-spacing: 0.5px;
+              margin-bottom: 8px;
+            }
+            
+            .stat-value {
+              font-size: 28px;
+              font-weight: 700;
+              color: #1e293b;
+            }
+            
+            .stat-value.danger {
+              color: #dc2626;
+            }
+            
+            .stat-value.success {
+              color: #10b981;
+            }
+            
+            .stat-value.info {
+              color: #3b82f6;
+            }
+            
+            .table-section {
+              margin-top: 20px;
+            }
+            
+            .table-title {
+              font-size: 18px;
+              font-weight: 600;
+              color: #1e293b;
+              margin-bottom: 15px;
+              padding-bottom: 10px;
+              border-bottom: 2px solid #e2e8f0;
+            }
+            
+            table {
+              width: 100%;
+              border-collapse: collapse;
+              margin-top: 10px;
+              font-size: 11px;
+              background: white;
+              box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            }
+            
+            thead {
+              background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            }
+            
+            th {
+              padding: 12px 8px;
+              text-align: left;
+              font-weight: 600;
+              color: white;
+              text-transform: uppercase;
+              font-size: 10px;
+              letter-spacing: 0.5px;
+              border-bottom: 2px solid #475569;
+            }
+            
+            td {
+              padding: 10px 8px;
+              border-bottom: 1px solid #e2e8f0;
+              color: #334155;
+            }
+            
+            tbody tr:nth-child(even) {
+              background-color: #f8fafc;
+            }
+            
+            tbody tr:hover {
+              background-color: #f1f5f9;
+            }
+            
+            .low-stock-row {
+              background-color: #fee2e2 !important;
+            }
+            
+            .low-stock-row td {
+              color: #991b1b;
+              font-weight: 600;
+            }
+            
+            .status-badge {
+              display: inline-block;
+              padding: 4px 10px;
+              border-radius: 12px;
+              font-size: 9px;
+              font-weight: 700;
+              text-transform: uppercase;
+              letter-spacing: 0.3px;
+            }
+            
+            .status-innovative {
+              background: #dbeafe;
+              color: #1e40af;
+              border: 1px solid #93c5fd;
+            }
+            
+            .status-consumable {
+              background: #fef3c7;
+              color: #92400e;
+              border: 1px solid #fde68a;
+            }
+            
+            .status-in-stock {
+              background: #d1fae5;
+              color: #065f46;
+              border: 1px solid #6ee7b7;
+            }
+            
+            .status-low {
+              background: #fee2e2;
+              color: #991b1b;
+              border: 1px solid #fca5a5;
+            }
+            
+            .qty-cell {
+              font-weight: 600;
+              text-align: center;
+            }
+            
+            .qty-low {
+              color: #dc2626;
+              background: #fee2e2;
+              padding: 4px 8px;
+              border-radius: 4px;
+              font-weight: 700;
+            }
+            
+            .print-footer {
+              margin-top: 40px;
+              padding-top: 20px;
+              border-top: 2px solid #e2e8f0;
+              text-align: center;
+              font-size: 11px;
+              color: #64748b;
+            }
+            
+            .signature-section {
+              display: grid;
+              grid-template-columns: repeat(3, 1fr);
+              gap: 30px;
+              margin-top: 50px;
+              padding: 20px;
+            }
+            
+            .signature-box {
+              text-align: center;
+            }
+            
+            .signature-line {
+              border-top: 2px solid #334155;
+              margin: 60px 20px 10px;
+            }
+            
+            .signature-label {
+              font-size: 11px;
+              color: #64748b;
+              font-weight: 600;
+            }
+            
+            .print-button {
+              position: fixed;
+              top: 20px;
+              right: 20px;
+              padding: 12px 24px;
+              background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+              color: white;
+              border: none;
+              border-radius: 8px;
+              font-weight: 600;
+              cursor: pointer;
+              font-size: 14px;
+              box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+              z-index: 1000;
+            }
+            
+            .print-button:hover {
+              background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+              transform: translateY(-2px);
+              box-shadow: 0 6px 16px rgba(139, 92, 246, 0.4);
+            }
+            
+            @media print {
+              .print-button {
+                display: none;
+              }
+            }
+          </style>
+        </head>
+        <body>
+          <button class="print-button no-print" onclick="window.print()">🖨️ Print Document</button>
+          
+          <div class="print-header">
+            <div class="company-logo">📦</div>
+            <h1>INVENTORY MANAGEMENT SYSTEM</h1>
+            <h2>Materials Inventory Report</h2>
+            <div class="print-info">
+              <div class="print-info-item">
+                <strong>Print Date:</strong> ${printDate}
+              </div>
+              <div class="print-info-item">
+                <strong>Print Time:</strong> ${printTime}
+              </div>
+              <div class="print-info-item">
+                <strong>Generated By:</strong> System Administrator
+              </div>
+            </div>
+          </div>
+          
+          <div class="stats-summary">
+            <div class="stat-item">
+              <div class="stat-label">Total Items</div>
+              <div class="stat-value info">${totalItems}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Total Quantity</div>
+              <div class="stat-value success">${totalQuantity}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Low Stock Alert</div>
+              <div class="stat-value danger">${lowStockItems}</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-label">Categories</div>
+              <div class="stat-value">${categories}</div>
+            </div>
+          </div>
+          
+          <div class="table-section">
+            <h3 class="table-title">📋 Complete Materials List</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width: 5%;">No.</th>
+                  <th style="width: 10%;">Item ID</th>
+                  <th style="width: 25%;">Item Name</th>
+                  <th style="width: 8%;">Quantity</th>
+                  <th style="width: 8%;">Unit</th>
+                  <th style="width: 10%;">Date</th>
+                  <th style="width: 14%;">Category</th>
+                  <th style="width: 12%;">Location</th>
+                  <th style="width: 8%;">Remarks</th>
+                </tr>
+              </thead>
+              <tbody>
+      `;
+  
+  // Add table rows
+  items.forEach((item, idx) => {
+    const isLowStock = item.quantity <= 5;
+    const rowClass = isLowStock ? 'low-stock-row' : '';
+    const qtyClass = isLowStock ? 'qty-low' : '';
+    
+    printContent += `
+      <tr class="${rowClass}">
+        <td style="text-align: center; font-weight: 600;">${idx + 1}</td>
+        <td style="font-weight: 600; color: #3b82f6;">${item.id}</td>
+        <td style="font-weight: 500;">${escapeHtml(item.name)}</td>
+        <td class="qty-cell">
+          <span class="${qtyClass}">${item.quantity}</span>
+        </td>
+        <td style="text-align: center;">${item.unit}</td>
+        <td style="text-align: center;">${item.date}</td>
+        <td>
+          <span class="status-badge ${categoryClass(item.category)}">
+            ${escapeHtml(item.category)}
+          </span>
+        </td>
+        <td>${escapeHtml(item.location)}</td>
+        <td style="font-size: 10px; color: #64748b;">${escapeHtml(item.description || '-')}</td>
+      </tr>
+    `;
+  });
+  
+  printContent += `
+          </tbody>
+        </table>
+      </div>
+      
+      <div class="signature-section">
+        <div class="signature-box">
+          <div class="signature-line"></div>
+          <div class="signature-label">Prepared By</div>
+        </div>
+        <div class="signature-box">
+          <div class="signature-line"></div>
+          <div class="signature-label">Checked By</div>
+        </div>
+        <div class="signature-box">
+          <div class="signature-line"></div>
+          <div class="signature-label">Approved By</div>
+        </div>
+      </div>
+      
+      <div class="print-footer">
+        <p><strong>Inventory Management System</strong> | Document Auto-Generated</p>
+        <p>This is a system-generated report and does not require a signature for validation</p>
+        <p style="margin-top: 10px; font-size: 10px;">
+          Report contains ${totalItems} items | ${lowStockItems} items require attention
+        </p>
+      </div>
+    </body>
+    </html>
+  `;
+  
+  // Write content and trigger print
+  printWindow.document.write(printContent);
+  printWindow.document.close();
+  printWindow.focus();
+  
+  // Small delay to ensure content is rendered before printing
+  setTimeout(() => {
+    printWindow.print();
+    // Optionally close the window after printing
+    // printWindow.close();
+  }, 500);
+}
+
+// keyboard search
+document.getElementById('searchItem').addEventListener('keypress', function(e){
+  if (e.key === 'Enter') filterTable();
+});
+
+// sidebar toggle
+function toggleSidebar(){ 
+  document.getElementById('sidebar').classList.toggle('active'); 
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+  const addModal = document.getElementById('addItemModal');
+  const delModal = document.getElementById('deleteModal');
+  const shipModal = document.getElementById('shipItemModal');
+  if (event.target === addModal) {
+    closeModal();
+  }
+  if (event.target === delModal) {
+    closeDeleteModal();
+  }
+  if (event.target === shipModal) {
+    closeShipModal();
+  }
+};
+
+// Dynamic options loading
+function loadDynamicOptions() {
+  const CATEGORIES_KEY = 'categories_v1';
+  const LOCATIONS_KEY = 'locations_v1';
+  
+  const catRaw = localStorage.getItem(CATEGORIES_KEY);
+  const categories = catRaw ? JSON.parse(catRaw) : ['Innovative Materials', 'Consumable', 'Equipment', 'Raw Materials'];
+  
+  const locRaw = localStorage.getItem(LOCATIONS_KEY);
+  const locations = locRaw ? JSON.parse(locRaw) : ['Warehouse A', 'Warehouse B', 'Site 1', 'Site 2'];
+  
+  // Update category selects
+  const categorySelects = ['category', 'categoryFilter'];
+  categorySelects.forEach(id => {
+    const select = document.getElementById(id);
+    if (select) {
+      const currentValue = select.value;
+      const firstOption = select.querySelector('option:first-child').outerHTML;
+      select.innerHTML = firstOption;
+      categories.forEach(cat => {
+        select.innerHTML += `<option value="${cat}">${cat}</option>`;
+      });
+      select.value = currentValue;
+    }
+  });
+  
+  // Update location selects
+  const locationSelects = ['location', 'locationFilter'];
+  locationSelects.forEach(id => {
+    const select = document.getElementById(id);
+    if (select) {
+      const currentValue = select.value;
+      const firstOption = select.querySelector('option:first-child').outerHTML;
+      select.innerHTML = firstOption;
+      locations.forEach(loc => {
+        select.innerHTML += `<option value="${loc}">${loc}</option>`;
+      });
+      select.value = currentValue;
+    }
+  });
+}
+
+// init
+console.log('Initializing app...');
+loadFromStorage();
+renderTable();
+loadDynamicOptions();
+
+// ensure nav active toggles
+document.querySelectorAll('.nav-button').forEach(b => {
+  b.addEventListener('click', function(){
+    document.querySelectorAll('.nav-button').forEach(x => x.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+    
+console.log('App initialized successfully');
+  </script>
+</body>
+</html>
